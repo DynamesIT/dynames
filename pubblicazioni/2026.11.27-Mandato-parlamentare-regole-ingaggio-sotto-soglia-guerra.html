@@ -1,0 +1,813 @@
+<!DOCTYPE html><html lang="it"><head><script>
+    (function () {
+        'use strict';
+
+        const GA_MEASUREMENT_ID = 'G-CRR71TH6YJ';
+        const CONSENT_KEY = 'dynames_cookie_consent_v1';
+        const CONSENT_DURATION_DAYS = 180;
+        let analyticsLoaded = false;
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+
+        // Consent Mode: valori negati per impostazione predefinita.
+        // Il file esterno di Google Analytics non viene caricato prima dell'accettazione.
+        window.gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            functionality_storage: 'granted',
+            security_storage: 'granted',
+            wait_for_update: 500
+        });
+
+        function readConsent() {
+            try {
+                const raw = localStorage.getItem(CONSENT_KEY);
+                if (!raw) return null;
+                const saved = JSON.parse(raw);
+                if (!saved || !['accepted', 'rejected'].includes(saved.value) || !saved.timestamp) return null;
+                const age = Date.now() - Number(saved.timestamp);
+                const maxAge = CONSENT_DURATION_DAYS * 24 * 60 * 60 * 1000;
+                if (age > maxAge) {
+                    localStorage.removeItem(CONSENT_KEY);
+                    return null;
+                }
+                return saved.value;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function saveConsent(value) {
+            try {
+                localStorage.setItem(CONSENT_KEY, JSON.stringify({
+                    value: value,
+                    timestamp: Date.now()
+                }));
+            } catch (error) {
+                // La scelta resta valida per la sessione anche se localStorage non è disponibile.
+            }
+        }
+
+        function deleteAnalyticsCookies() {
+            const cookieNames = document.cookie
+                .split(';')
+                .map(function (cookie) { return cookie.split('=')[0].trim(); })
+                .filter(function (name) {
+                    return name === '_ga' || name === '_gid' || name === '_gat' || name.indexOf('_ga_') === 0;
+                });
+
+            const host = window.location.hostname;
+            const domains = ['', host, '.' + host];
+            cookieNames.forEach(function (name) {
+                domains.forEach(function (domain) {
+                    const domainPart = domain ? '; domain=' + domain : '';
+                    document.cookie = name + '=; Max-Age=0; path=/' + domainPart + '; SameSite=Lax';
+                });
+            });
+        }
+
+        function loadAnalytics() {
+            if (analyticsLoaded || document.querySelector('script[data-dynames-ga="true"]')) return;
+            analyticsLoaded = true;
+
+            window.gtag('consent', 'update', {
+                analytics_storage: 'granted',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied'
+            });
+
+            window.gtag('js', new Date());
+            window.gtag('config', GA_MEASUREMENT_ID, {
+                allow_google_signals: false,
+                allow_ad_personalization_signals: false
+            });
+
+            const script = document.createElement('script');
+            script.async = true;
+            script.src='https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
+            script.dataset.dynamesGa = 'true';
+            document.head.appendChild(script);
+        }
+
+        function setConsent(value, reloadAfterRejection) {
+            saveConsent(value);
+            if (value === 'accepted') {
+                loadAnalytics();
+            } else {
+                window.gtag('consent', 'update', {
+                    analytics_storage: 'denied',
+                    ad_storage: 'denied',
+                    ad_user_data: 'denied',
+                    ad_personalization: 'denied'
+                });
+                deleteAnalyticsCookies();
+                if (reloadAfterRejection && analyticsLoaded) {
+                    window.location.reload();
+                    return;
+                }
+            }
+            updateConsentInterface(value);
+        }
+
+        function injectConsentStyles() {
+            if (document.getElementById('dynames-consent-styles')) return;
+            const style = document.createElement('style');
+            style.id = 'dynames-consent-styles';
+            style.textContent = `
+                #dynames-consent-banner,
+                #dynames-cookie-settings {
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+                #dynames-consent-banner {
+                    position: fixed;
+                    left: 1rem;
+                    right: 1rem;
+                    bottom: 1rem;
+                    z-index: 2147483646;
+                    max-width: 760px;
+                    margin: 0 auto;
+                    padding: 1.15rem 1.25rem;
+                    color: #f8fafc;
+                    background: rgba(11, 17, 32, 0.98);
+                    border: 1px solid rgba(255, 255, 255, 0.18);
+                    border-top: 4px solid #b8935a;
+                    border-radius: 8px;
+                    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.34);
+                }
+                #dynames-consent-banner[hidden],
+                #dynames-cookie-settings[hidden] {
+                    display: none !important;
+                }
+                .dynames-consent-title {
+                    margin: 0 0 0.45rem;
+                    color: #ffffff;
+                    font-size: 1.05rem;
+                    font-weight: 700;
+                    line-height: 1.3;
+                }
+                .dynames-consent-text {
+                    margin: 0;
+                    color: #dbe4ef;
+                    font-size: 0.92rem;
+                    line-height: 1.55;
+                }
+                .dynames-consent-text a {
+                    color: #f0d6ad;
+                    text-decoration: underline;
+                    text-underline-offset: 2px;
+                }
+                .dynames-consent-actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                    gap: 0.7rem;
+                    margin-top: 1rem;
+                }
+                .dynames-consent-btn {
+                    min-width: 118px;
+                    padding: 0.72rem 1rem;
+                    border: 1px solid #ffffff;
+                    border-radius: 5px;
+                    font: inherit;
+                    font-size: 0.9rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                .dynames-consent-btn:focus-visible,
+                #dynames-cookie-settings:focus-visible {
+                    outline: 3px solid #f0d6ad;
+                    outline-offset: 3px;
+                }
+                .dynames-consent-reject {
+                    color: #ffffff;
+                    background: transparent;
+                }
+                .dynames-consent-accept {
+                    color: #0b1120;
+                    background: #ffffff;
+                }
+                #dynames-cookie-settings {
+                    position: fixed;
+                    left: 0.75rem;
+                    bottom: 0.75rem;
+                    z-index: 2147483645;
+                    padding: 0.55rem 0.75rem;
+                    color: #ffffff;
+                    background: #0b1120;
+                    border: 1px solid rgba(255, 255, 255, 0.35);
+                    border-radius: 999px;
+                    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+                    font-size: 0.76rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                @media (max-width: 600px) {
+                    #dynames-consent-banner {
+                        left: 0.6rem;
+                        right: 0.6rem;
+                        bottom: 0.6rem;
+                        padding: 1rem;
+                    }
+                    .dynames-consent-actions {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                    }
+                    .dynames-consent-btn {
+                        width: 100%;
+                        min-width: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function buildConsentInterface() {
+            if (document.getElementById('dynames-consent-banner')) return;
+            injectConsentStyles();
+
+            const banner = document.createElement('section');
+            banner.id = 'dynames-consent-banner';
+            banner.setAttribute('role', 'dialog');
+            banner.setAttribute('aria-labelledby', 'dynames-consent-title');
+            banner.setAttribute('aria-describedby', 'dynames-consent-description');
+            banner.innerHTML = `
+                <h2 class="dynames-consent-title" id="dynames-consent-title">Preferenze per i dati statistici</h2>
+                <p class="dynames-consent-text" id="dynames-consent-description">
+                    Utilizziamo Google Analytics 4 solo con il tuo consenso, per conoscere in forma aggregata le pagine visitate e migliorare DYNAMES. Se rifiuti, il tag Analytics non viene caricato. Puoi cambiare scelta in qualsiasi momento. <a href="/Privacy-Policy.html#cookie-analytics">Informativa privacy e cookie</a>.
+                </p>
+                <div class="dynames-consent-actions">
+                    <button type="button" class="dynames-consent-btn dynames-consent-reject" id="dynames-consent-reject">Rifiuta</button>
+                    <button type="button" class="dynames-consent-btn dynames-consent-accept" id="dynames-consent-accept">Accetta</button>
+                </div>
+            `;
+
+            const settings = document.createElement('button');
+            settings.id = 'dynames-cookie-settings';
+            settings.type = 'button';
+            settings.textContent = 'Preferenze cookie';
+            settings.setAttribute('aria-label', 'Modifica le preferenze relative ai cookie e ai dati statistici');
+            settings.hidden = true;
+
+            document.body.appendChild(banner);
+            document.body.appendChild(settings);
+
+            document.getElementById('dynames-consent-accept').addEventListener('click', function () {
+                setConsent('accepted', false);
+            });
+            document.getElementById('dynames-consent-reject').addEventListener('click', function () {
+                setConsent('rejected', true);
+            });
+            settings.addEventListener('click', function () {
+                banner.hidden = false;
+                settings.hidden = true;
+                const rejectButton = document.getElementById('dynames-consent-reject');
+                if (rejectButton) rejectButton.focus();
+            });
+        }
+
+        function updateConsentInterface(value) {
+            const banner = document.getElementById('dynames-consent-banner');
+            const settings = document.getElementById('dynames-cookie-settings');
+            if (!banner || !settings) return;
+
+            if (value === 'accepted' || value === 'rejected') {
+                banner.hidden = true;
+                settings.hidden = false;
+            } else {
+                banner.hidden = false;
+                settings.hidden = true;
+            }
+        }
+
+        const savedConsent = readConsent();
+        if (savedConsent === 'accepted') {
+            loadAnalytics();
+        }
+
+        function initialiseConsentInterface() {
+            buildConsentInterface();
+            updateConsentInterface(savedConsent);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialiseConsentInterface, { once: true });
+        } else {
+            initialiseConsentInterface();
+        }
+
+        window.DynamesConsent = {
+            accept: function () { setConsent('accepted', false); },
+            reject: function () { setConsent('rejected', true); },
+            open: function () {
+                buildConsentInterface();
+                updateConsentInterface(null);
+            },
+            current: readConsent
+        };
+    }());
+    </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DYNAMES | Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra</title><meta name="description" content="Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali nel nuovo contesto di sicurezza europeo. White Paper di Riccardo Giani, DYNAMES, 27 novembre 2026."><link rel="canonical" href="https://www.dynames.it/pubblicazioni/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.html"><meta name="author" content="Riccardo Giani"><meta name="robots" content="index,follow,max-image-preview:large"><meta property="og:locale" content="it_IT"><meta property="og:type" content="article"><meta property="og:site_name" content="DYNAMES"><meta property="og:title" content="Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra"><meta property="og:description" content="Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali nel nuovo contesto di sicurezza europeo"><meta property="og:url" content="https://www.dynames.it/pubblicazioni/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.html"><meta property="og:image" content="https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra-share.jpg"><meta property="og:image:secure_url" content="https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra-share.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Copertina del White Paper di Riccardo Giani, DYNAMES"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra"><meta name="twitter:description" content="Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali nel nuovo contesto di sicurezza europeo"><meta name="twitter:image" content="https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra-share.jpg"><meta property="article:published_time" content="2026-11-27"><meta property="article:section" content="Diritto e Legittimità"><meta name="citation_title" content="Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra"><meta name="citation_author" content="Riccardo Giani"><meta name="citation_publication_date" content="2026/11/27"><meta name="citation_doi" content="10.5281/zenodo.24604152"><meta name="citation_pdf_url" content="https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.pdf"><meta name="citation_publisher" content="DYNAMES – Fondazione Boscacci ETS"><meta name="citation_language" content="it"><meta name="DC.title" content="Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra"><meta name="DC.creator" content="Giani, Riccardo"><meta name="DC.date" content="2026-11-27"><meta name="DC.type" content="White Paper"><meta name="DC.identifier" content="https://doi.org/10.5281/zenodo.24604152"><link rel="alternate" type="application/pdf" href="https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.pdf" title="Documento integrale"><link rel="alternate" href="https://doi.org/10.5281/zenodo.24604152" title="DOI Zenodo"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Roboto:wght@300;400;500;700&amp;display=swap"><style>
+    :root {
+        --night-blue: #0b1120;
+        --deep-blue: #294967;
+        --slate-grey: #334155;
+        --light-grey: #f8fafc;
+        --optical-white: #ffffff;
+        --accent: #1e3a8a;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --text-light: #cbd5e1;
+        --paper-bg: #fdfbf7;
+        --gold-accent: #b8935a;
+        --border: #e2e8f0;
+        --dynames-blue: #0b1c2d;
+        --dynames-grey: #ededed;
+        --dynames-electric: #27a8ff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: var(--paper-bg);
+        color: var(--text-primary);
+        line-height: 1.8;
+        font-size: 1.08rem;
+    }
+    h1, h2, h3, .brand, .button, .small-label, .cover-kicker, .cover-series {
+        font-family: 'Montserrat', sans-serif;
+    }
+    .serif-heading { font-family: 'Playfair Display', serif; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    .article-container { max-width: 920px; margin: 0 auto; padding: 0 2rem; }
+
+    header {
+        background: var(--optical-white);
+        border-bottom: 2px solid var(--night-blue);
+        padding: 1rem 0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+    .brand a { text-decoration: none; }
+    .brand .brand-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--night-blue);
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+    .brand-logo { width: auto; height: 40px; }
+    .brand p {
+        margin-top: 2px;
+        color: var(--slate-grey);
+        font-size: .65rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .desktop-nav { display: flex; align-items: center; gap: 2rem; }
+    .desktop-nav a {
+        color: var(--night-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: color .25s;
+    }
+    .desktop-nav a:hover, .desktop-nav a.active { color: var(--gold-accent); }
+    .back-nav { padding: 2rem 0; }
+    .back-nav a {
+        color: var(--slate-grey);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+    .back-nav a:hover { color: var(--gold-accent); }
+
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(270px, .75fr);
+        align-items: center;
+        gap: 4rem;
+        margin-bottom: 4rem;
+    }
+    .article-category {
+        display: block;
+        margin-bottom: 1.2rem;
+        color: var(--gold-accent);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .article-title {
+        margin-bottom: 1.5rem;
+        color: var(--night-blue);
+        font-size: clamp(2.45rem, 5.5vw, 4.2rem);
+        line-height: 1.04;
+    }
+    .article-subtitle {
+        margin-bottom: 2rem;
+        color: var(--slate-grey);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.28rem;
+        font-style: italic;
+        line-height: 1.5;
+    }
+    .article-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem 1.2rem;
+        padding: 1rem 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        color: var(--slate-grey);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .8rem;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .meta-author { color: var(--night-blue); font-weight: 700; }
+
+    .cover-card {
+        min-height: 468px;
+        padding: .65rem;
+        border: 1px solid #d8dde3;
+        background: var(--dynames-grey);
+        box-shadow: 0 24px 44px rgba(11, 28, 45, .2);
+        transform: rotate(.6deg);
+    }
+    .publication-cover {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        min-height: 445px;
+        height: 100%;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 76% 31%, rgba(39, 168, 255, .12), transparent 31%),
+            linear-gradient(145deg, #102946 0%, var(--dynames-blue) 58%, #071321 100%);
+        color: white;
+    }
+    .publication-cover::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        right: -12%;
+        bottom: -16%;
+        left: -12%;
+        height: 47%;
+        background: var(--dynames-grey);
+        transform: rotate(-8deg);
+    }
+    .publication-cover::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        right: -56px;
+        bottom: 12px;
+        width: 155px;
+        height: 155px;
+        border: 1px solid rgba(39, 168, 255, .28);
+        border-radius: 50%;
+    }
+    .cover-brand {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding: 1.25rem 1.35rem 0;
+    }
+    .cover-brand-mark {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        filter: grayscale(1) brightness(0) invert(1);
+    }
+    .cover-brand-copy { display: flex; flex-direction: column; line-height: 1.1; }
+    .cover-brand-copy strong {
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: .15em;
+    }
+    .cover-brand-copy span {
+        margin-top: .3rem;
+        color: #c6d1dc;
+        font-family: 'Montserrat', sans-serif;
+        font-size: .46rem;
+        letter-spacing: .08em;
+    }
+    .cover-copy {
+        position: relative;
+        z-index: 3;
+        width: 89%;
+        margin: 2.5rem 1.7rem 7.4rem;
+    }
+    .cover-series {
+        margin-bottom: .65rem;
+        color: #8fd3ff;
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+    }
+    .cover-kicker {
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: .34rem .65rem;
+        border: 1px solid rgba(255,255,255,.35);
+        color: white;
+        font-size: .58rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .cover-title {
+        max-width: 300px;
+        color: white;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.08;
+    }
+    .cover-network {
+        position: absolute;
+        z-index: 2;
+        top: 85px;
+        right: -48px;
+        width: 270px;
+        height: 270px;
+        opacity: .34;
+        fill: var(--dynames-electric);
+        stroke: var(--dynames-electric);
+        stroke-width: 1.15;
+    }
+    .cover-footer {
+        position: absolute;
+        z-index: 3;
+        right: 1.35rem;
+        bottom: 1.15rem;
+        left: 1.35rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        color: var(--dynames-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+    .cover-year { color: #507493; font-size: .62rem; }
+
+    .article-body { padding-bottom: 5rem; }
+    .download-box, .contents-panel, .author-card {
+        display: grid;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        background: var(--optical-white);
+    }
+    .download-box { grid-template-columns: minmax(0, 1fr) 384px; align-items: center; }
+    .download-box h2, .contents-panel h2 { margin: .2rem 0 .65rem; color: var(--night-blue); font-size: 1.9rem; }
+    .download-box p { color: var(--text-secondary); }
+    .download-action { display: flex; flex-direction: column; gap: 1rem; }
+    .download-cover {
+        display: block;
+        width: 100%;
+        max-width: 384px;
+        height: auto;
+        margin: 0 auto;
+        border: 1px solid #d8e4ec;
+        box-shadow: 0 10px 24px rgba(11, 28, 45, .16);
+    }
+    .download-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
+        margin-top: 1.35rem;
+        padding-top: 1.15rem;
+        border-top: 1px solid var(--border);
+    }
+    .download-meta div { min-width: 150px; }
+    .download-meta strong, .download-meta a {
+        display: block;
+        margin-top: .25rem;
+        color: var(--night-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .88rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .download-meta a:hover { color: var(--accent); text-decoration: underline; }
+    .small-label {
+        color: var(--gold-accent);
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .button {
+        display: inline-block;
+        padding: .95rem 1.35rem;
+        background: var(--night-blue);
+        color: white;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-align: center;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: background .2s, transform .2s;
+    }
+    .button:hover { background: var(--accent); transform: translateY(-2px); }
+    .contents-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .7rem 2rem;
+        margin: .7rem 0 0 1.3rem;
+    }
+    .contents-list a { color: var(--accent); text-decoration: none; }
+    .contents-list a:hover { text-decoration: underline; }
+    .paper-section { margin: 4rem 0; }
+    .paper-section h2 { margin: .35rem 0 1.35rem; color: var(--night-blue); font-size: 2.35rem; line-height: 1.15; }
+    .paper-section p { margin-bottom: 1.15rem; text-align: justify; }
+    .abstract-section {
+        padding: 2rem;
+        border-left: 4px solid var(--gold-accent);
+        background: var(--optical-white);
+    }
+    .pull-quote {
+        margin: 4rem 0;
+        padding-left: 2rem;
+        border-left: 3px solid var(--dynames-electric);
+        color: var(--deep-blue);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.55rem;
+        font-style: italic;
+        line-height: 1.45;
+    }
+    .paper-figure {
+        margin: 2.2rem 0;
+        padding: 1rem;
+        border: 1px solid #d8e4ec;
+        background: var(--optical-white);
+        box-shadow: 0 12px 28px rgba(11, 28, 45, .08);
+    }
+    .paper-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+    }
+    .paper-figure--portrait img { max-width: 620px; }
+    .paper-figure figcaption {
+        margin-top: .9rem;
+        color: var(--text-secondary);
+        font-size: .86rem;
+        line-height: 1.55;
+    }
+    .paper-figure figcaption strong {
+        display: block;
+        margin-bottom: .15rem;
+        color: var(--night-blue);
+    }
+    .paper-figure a, .references a { color: var(--accent); word-break: break-word; }
+    .bibliography { padding-top: 1rem; border-top: 1px solid var(--border); }
+    .references { margin-left: 1.4rem; }
+    .references li { margin-bottom: 1rem; padding-left: .35rem; }
+    .author-card { grid-template-columns: 150px minmax(0, 1fr); align-items: start; margin-top: 4rem; }
+    .author-card img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        filter: grayscale(.1);
+    }
+    .author-card h2 { margin: .15rem 0 .2rem; color: var(--night-blue); font-size: 2rem; }
+    .author-role {
+        margin-bottom: .75rem;
+        color: var(--gold-accent);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .author-card p { color: var(--text-secondary); line-height: 1.65; }
+    .author-card a { color: var(--accent); }
+    footer { padding: 3rem 0; background: var(--night-blue); color: var(--text-light); text-align: center; }
+    footer h3 { margin-bottom: .6rem; color: white; letter-spacing: .12em; }
+    footer p { font-size: .82rem; }
+
+    @media (max-width: 980px) {
+        .desktop-nav { display: none; }
+        .hero { grid-template-columns: 1fr; gap: 2.5rem; }
+        .cover-card { width: min(390px, 100%); margin: 0 auto; }
+    }
+    @media (max-width: 660px) {
+        body { font-size: 1rem; }
+        .container, .article-container { padding-right: 1.25rem; padding-left: 1.25rem; }
+        .article-title { font-size: 2.45rem; }
+        .download-box, .contents-list, .author-card { grid-template-columns: 1fr; }
+        .download-box, .contents-panel, .author-card, .abstract-section { padding: 1.45rem; }
+        .button { width: 100%; }
+        .paper-section p { text-align: left; }
+        .paper-section h2 { font-size: 2rem; }
+        .author-card img { width: 120px; height: 120px; }
+    }
+
+    .hero--publication { display: block; }
+    .section-summaries { display: grid; gap: 0; margin-top: 1rem; }
+    .section-summary {
+        display: grid;
+        grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr);
+        gap: 1.5rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid var(--border);
+    }
+    .section-summary:first-child { border-top: 0; }
+    .section-summary h3 {
+        color: var(--night-blue);
+        font-size: 1rem;
+        line-height: 1.35;
+    }
+    .section-summary p {
+        color: var(--text-secondary);
+        font-size: .98rem;
+        line-height: 1.55;
+    }
+    @media (max-width: 760px) {
+        .section-summary { grid-template-columns: 1fr; gap: .45rem; }
+    }
+    @media (max-width: 460px) {
+        .download-meta { display: grid; grid-template-columns: 1fr; gap: .85rem; }
+    }
+
+    .extended-abstract-intro {
+        margin: 3.5rem 0 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .extended-abstract-intro p,
+    .extended-paper-section p { margin-bottom: 1.15rem; text-align: justify; }
+    .extended-paper-section { margin: 3.3rem 0; }
+    .extended-paper-section h2 {
+        margin: .35rem 0 1.25rem;
+        color: var(--night-blue);
+        font-family: 'Playfair Display', serif;
+        font-size: 2.15rem;
+        line-height: 1.18;
+    }
+    .extended-paper-section h3 {
+        margin: 1.7rem 0 .75rem;
+        color: var(--deep-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1.05rem;
+        line-height: 1.4;
+    }
+    .contents-links { margin: .8rem 0 0 1.35rem; }
+    .contents-links li { margin-bottom: .55rem; padding-left: .2rem; }
+    .contents-links a { color: var(--accent); text-decoration: none; }
+    .contents-links a:hover { text-decoration: underline; }
+    .citation-box {
+        margin: 4rem 0;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--gold-accent);
+        background: var(--optical-white);
+    }
+    .citation-box h2 { margin: .25rem 0 1rem; color: var(--night-blue); font-size: 1.8rem; }
+    .citation-text {
+        padding: 1rem 1.1rem;
+        background: var(--light-grey);
+        border-left: 3px solid var(--dynames-electric);
+        color: var(--text-primary);
+        font-size: .96rem;
+        line-height: 1.65;
+    }
+    .citation-links { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1rem; }
+    .citation-links a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .citation-links a:hover { text-decoration: underline; }
+    .license-note { margin-top: 1rem; color: var(--text-secondary); font-size: .9rem; }
+
+</style><style>.hero--publication{display:block} .publication-intro{max-width:850px} .publication-intro .article-title{font-size:clamp(2rem,4.5vw,3.55rem);line-height:1.13} .publication-subheading{font-family:"Playfair Display",serif;font-size:1.28rem;font-style:italic;line-height:1.55;color:#334155;margin:0 0 1.8rem} .download-action img{aspect-ratio:595 / 842;object-fit:contain} .paper-section p{margin-bottom:1.15rem} .citation-text{word-break:break-word} @media(max-width:660px){.publication-intro .article-title{font-size:2rem}}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": ["ScholarlyArticle", "Report"], "headline": "Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra", "alternativeHeadline": "Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali nel nuovo contesto di sicurezza europeo", "description": "Il contributo confronta il quadro normativo tedesco e quello italiano sulla partecipazione alle missioni internazionali, con particolare attenzione al ruolo delle Commissioni difesa e alla disciplina delle regole d’ingaggio (ROE). In Germania il mandato del Bundestag, disciplinato dal Parlamentsbeteiligungsgesetz del 2005, è costitutivo dell’impiego e ne definisce anche i poteri d’uso della forza. In Italia la legge-quadro sulle missioni internazionali (legge 21 luglio 2016, n. 145) affida alle Camere l’autorizzazione delle missioni sulla base delle deliberazioni del Governo, che ne fissano anche obiettivi e compiti, mentre le ROE sono definite dalla catena di comando sotto la responsabilità politica del Ministro della difesa, con la possibile conoscenza del Presidente della Repubblica e del Consiglio supremo di difesa. Il lavoro discute come i due modelli potrebbero operare nel contesto segnato dal conflitto in Ucraina e richiama, in chiave esplorativa, alcuni spunti di riflessione per l’ordinamento italiano.", "author": {"@type": "Person", "name": "Riccardo Giani", "url": "https://www.dynames.it/chi-siamo.html"}, "publisher": {"@type": "Organization", "name": "DYNAMES – Fondazione Boscacci ETS", "url": "https://www.dynames.it/"}, "datePublished": "2026-11-27", "inLanguage": "it-IT", "articleSection": "Diritto e Legittimità", "genre": "White Paper", "version": "1.0", "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.24604152"}, "image": "https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra-share.jpg", "url": "https://www.dynames.it/pubblicazioni/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.html", "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": "https://www.dynames.it/pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.pdf"}}</script></head><body><header><div class="container header-inner"><div class="brand"><a href="../index.html"><div class="brand-heading"><img alt="Logo DYNAMES" class="brand-logo" src="../assets/logo%20DYNAMES%20positivo%20-%20quadrato.png">DYNAMES</div><p>Governance di Forze e Sistemi</p></a></div><nav class="desktop-nav"><a href="../index.html">HOME</a><a href="../hub.html">ANALISI &amp; ARTICOLI</a><a class="active" href="../pubblicazioni.html">PUBBLICAZIONI</a><a href="../eventi.html">EVENTI</a><a href="../chi-siamo.html">CHI SIAMO</a><a href="../temi-e-collaborazioni.html">TEMI E COLLABORAZIONI</a></nav></div></header><div class="container back-nav"><a href="../pubblicazioni.html">← Torna alle Pubblicazioni</a></div><main><article class="article-container"><section class="hero hero--publication"><div class="publication-intro"><span class="article-category">Diritto e Legittimità · White Paper</span><h1 class="serif-heading article-title">Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra</h1><p class="publication-subheading">Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali nel nuovo contesto di sicurezza europeo</p><div class="article-meta"><span class="meta-author">Autore · Riccardo Giani</span><span>White Paper · Versione 1.0</span><time datetime="2026-11-27">27 novembre 2026</time></div></div></section><div class="article-body"><section class="download-box"><div><span class="small-label">DYNAMES Paper &amp; Dossier</span><h2 class="serif-heading">Scarica il White Paper</h2><p>Il testo integrale, comprensivo di note, fonti normative, giurisprudenza e riferimenti bibliografici, è disponibile in PDF (17 pagine).</p><div class="download-meta"><div><span class="small-label">Autore</span><strong>Riccardo Giani</strong></div><div><span class="small-label">DOI</span><a href="https://doi.org/10.5281/zenodo.24604152" target="_blank" rel="noopener noreferrer">10.5281/zenodo.24604152</a></div><div><span class="small-label">Area tematica</span><strong>Diritto e Legittimità</strong></div></div></div><div class="download-action"><img class="download-cover" alt="Copertina del White Paper Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra" src="Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra-copertina.jpg" width="1071" height="1516" loading="eager"><a class="button" href="Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.pdf" download>Scarica il PDF integrale</a></div></section><section class="paper-section abstract-section" id="sintesi"><span class="small-label">Executive summary · dal documento originale</span><h2 class="serif-heading">Mandato parlamentare e uso della forza</h2><p>Il contributo confronta il quadro normativo tedesco e quello italiano sulla partecipazione alle missioni internazionali, con particolare attenzione al ruolo delle Commissioni difesa e alla disciplina delle regole d’ingaggio (ROE). In Germania il mandato del Bundestag, disciplinato dal Parlamentsbeteiligungsgesetz del 2005, è costitutivo dell’impiego e ne definisce anche i poteri d’uso della forza. In Italia la legge-quadro sulle missioni internazionali (legge 21 luglio 2016, n. 145) affida alle Camere l’autorizzazione delle missioni sulla base delle deliberazioni del Governo, che ne fissano anche obiettivi e compiti, mentre le ROE sono definite dalla catena di comando sotto la responsabilità politica del Ministro della difesa, con la possibile conoscenza del Presidente della Repubblica e del Consiglio supremo di difesa. Il lavoro discute come i due modelli potrebbero operare nel contesto segnato dal conflitto in Ucraina e richiama, in chiave esplorativa, alcuni spunti di riflessione per l’ordinamento italiano.</p></section><section class="contents-panel" aria-labelledby="indice-title"><span class="small-label">Dentro il White Paper</span><h2 class="serif-heading" id="indice-title">Il documento in sintesi</h2><ol class="contents-links"><li><a href="#introduzione">La decisione democratica sull’impiego militare</a></li><li><a href="#metodo">An, quantum e quomodo</a></li><li><a href="#germania">Il mandato del Bundestag e il controllo continuo</a></li><li><a href="#italia">La legge n. 145/2016 e la catena di comando</a></li><li><a href="#confronto">Due sistemi, diversi equilibri istituzionali</a></li><li><a href="#scenario">Crisi ad alta intensità sotto la soglia della guerra</a></li><li><a href="#ucraina">L’ipotesi di una forza multinazionale in Ucraina</a></li><li><a href="#discussione">Tempi, informazione parlamentare e disciplina delle ROE</a></li><li><a href="#conclusioni">Rapidità, responsabilità politica e legittimazione democratica</a></li></ol></section><div class="extended-abstract-intro"><span class="small-label">Guida alla lettura</span><h2 class="serif-heading">Il rapporto tra decisione politica, controllo parlamentare e impiego operativo</h2><p>Le schede seguenti sintetizzano i temi trattati nel White Paper; per l’argomentazione completa, le precisazioni giuridiche, le note e le fonti si rinvia al PDF integrale.</p></div><section class="extended-paper-section" id="introduzione"><span class="small-label">1 · Contesto e obiettivi</span><h2>La decisione democratica sull’impiego militare</h2><p>Il conflitto in Ucraina e il rafforzamento del fianco orientale della NATO riportano al centro le missioni di deterrenza e difesa collettiva. Il paper esamina chi decide sull’adeguamento dell’uso della forza quando la situazione si aggrava senza una dichiarazione formale di guerra, quali strumenti di controllo siano disponibili e quali adattamenti possano essere valutati per l’Italia.</p></section><section class="extended-paper-section" id="metodo"><span class="small-label">2 · Metodo comparato</span><h2>An, quantum e quomodo</h2><p>La comparazione distingue tra la decisione di partecipare a una missione (an), le risorse e i contingenti impiegati (quantum) e i poteri e limiti d’uso della forza (quomodo). Le ROE appartengono a quest’ultima dimensione. L’analisi confronta autorizzazione, informazione e controllo successivo, utilizzando fonti legislative, giurisprudenziali e dottrinali e uno scenario astratto di crisi.</p></section><section class="extended-paper-section" id="germania"><span class="small-label">3 · Modello tedesco</span><h2>Il mandato del Bundestag e il controllo continuo</h2><p>In Germania il Parlamentsvorbehalt, sviluppato dalla Corte costituzionale federale e disciplinato dal Parlamentsbeteiligungsgesetz del 2005, richiede in linea generale l’assenso preventivo del Bundestag agli impieghi armati. Il mandato delimita compiti, aree e poteri d’uso della forza, senza che il Parlamento approvi direttamente le ROE. La Commissione difesa dispone di strumenti di vigilanza e d’inchiesta di rango costituzionale.</p></section><section class="extended-paper-section" id="italia"><span class="small-label">4 · Modello italiano</span><h2>La legge n. 145/2016 e la catena di comando</h2><p>In Italia il Consiglio dei ministri delibera la partecipazione e le Camere autorizzano le missioni, anche con indirizzi rivolti al Governo. Gli atti individuano obiettivi, area, assetti e natura dell’impiego; le ROE sono definite nella catena di comando sotto la responsabilità politica del Ministro della difesa. Il paper esamina anche la disciplina dei contingenti in prontezza, le Commissioni parlamentari e la scriminante prevista dall’articolo 19.</p></section><section class="extended-paper-section" id="confronto"><span class="small-label">5 · Confronto</span><h2>Due sistemi, diversi equilibri istituzionali</h2><p>Nessuno dei due Parlamenti vota le ROE. In Germania il mandato esprime in modo costitutivo l’autorizzazione all’uso della forza, mentre in Italia gli atti parlamentari incidono indirettamente sul quomodo attraverso obiettivi, compiti e natura della missione. Il primo modello offre forte coinvolgimento parlamentare, con possibili rigidità; il secondo privilegia flessibilità e responsabilità dell’esecutivo.</p></section><section class="extended-paper-section" id="scenario"><span class="small-label">6 · Scenario ipotetico</span><h2>Crisi ad alta intensità sotto la soglia della guerra</h2><p>Uno scenario astratto considera attività ostili contro infrastrutture logistiche utilizzate da un contingente multinazionale con forze italiane e tedesche. L’esercizio, espressamente non riferito a pianificazioni o procedure reali, mostra come l’evoluzione verso scontri armati potrebbe richiedere un mandato in Germania, mentre in Italia gli adeguamenti operativi resterebbero entro gli obiettivi autorizzati e le responsabilità della catena di comando.</p></section><section class="extended-paper-section" id="ucraina"><span class="small-label">7 · Prospettiva europea</span><h2>L’ipotesi di una forza multinazionale in Ucraina</h2><p>Il paper esamina, alla luce della Dichiarazione di Parigi del 6 gennaio 2026, i diversi profili costituzionali di un’eventuale forza di rassicurazione. Evidenzia la rilevanza delle procedure nazionali, delle basi giuridiche e della volontarietà della partecipazione, senza presentare lo schieramento italiano come una decisione assunta.</p></section><section class="extended-paper-section" id="discussione"><span class="small-label">8 · Spunti di riflessione</span><h2>Tempi, informazione parlamentare e disciplina delle ROE</h2><p>La discussione propone, in via esplorativa, di valutare procedure più tempestive per missioni strutturali; un’informazione più rapida alle Commissioni sull’evoluzione sostanziale delle missioni; una fonte secondaria che disciplini il procedimento di elaborazione delle ROE senza pubblicarne il contenuto; e un approfondimento delle crisi sotto soglia e dei relativi profili penalistici.</p></section><section class="extended-paper-section" id="conclusioni"><span class="small-label">9 · Conclusioni</span><h2>Rapidità, responsabilità politica e legittimazione democratica</h2><p>Il lavoro non propone il trapianto del Parlamentsvorbehalt nell’ordinamento italiano. Individua piuttosto nella capacità di decidere rapidamente, nell’informazione al Parlamento e nella chiarezza della responsabilità politica le questioni centrali della governance della sicurezza nei nuovi scenari europei.</p></section><section class="citation-box" aria-labelledby="citation-title"><span class="small-label">Citazione e identificazione</span><h2 class="serif-heading" id="citation-title">Come citare il White Paper</h2><p class="citation-text">Giani, R. (2026). <em>Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra. Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali nel nuovo contesto di sicurezza europeo</em>. DYNAMES – Fondazione Boscacci ETS. White Paper, versione 1.0. DOI: 10.5281/zenodo.24604152.</p><div class="citation-links"><a href="https://doi.org/10.5281/zenodo.24604152" target="_blank" rel="noopener noreferrer">DOI permanente</a><a href="Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.pdf">Documento integrale PDF</a></div></section><section class="author-card" aria-labelledby="autore-title"><div aria-hidden="true" style="width:110px;height:110px;border-radius:50%;background:#0b1c2d;color:white;display:flex;align-items:center;justify-content:center;font:700 2rem Montserrat,sans-serif">RG</div><div><span class="small-label">Autore</span><h2 class="serif-heading" id="autore-title">Riccardo Giani</h2><p class="author-role">Subject Matter Expert &amp; Contributor · Diritto e Legittimità</p><p>Ufficiale superiore dell’Esercito Italiano e Consigliere Giuridico delle Forze Armate, è studioso di diritto militare. Laureato in Scienze Strategiche, Relazioni Internazionali e Giurisprudenza, ha conseguito master in governance della Pubblica Amministrazione, diritto internazionale umanitario e diritto amministrativo. Consigliere qualificato della Croce Rossa Italiana per il diritto internazionale umanitario, insegna diritto militare in corsi post-laurea ed è autore di pubblicazioni scientifiche sull’ordinamento militare.</p><p><a href="../chi-siamo.html">Scopri il profilo completo</a></p></div></section></div></article></main><footer><div class="container"><h3>DYNAMES</h3><p>Iscrizione Registro degli Operatori di Comunicazione e Postali n° 44335 a favore di FONDAZIONE BOSCACCI ETS</p><p>© 2026 DYNAMES. Tutti i diritti riservati.</p></div></footer></body></html>
