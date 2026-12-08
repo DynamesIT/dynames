@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+
+<html lang="it"><head><script>
+    (function () {
+        'use strict';
+
+        const GA_MEASUREMENT_ID = 'G-CRR71TH6YJ';
+        const CONSENT_KEY = 'dynames_cookie_consent_v1';
+        const CONSENT_DURATION_DAYS = 180;
+        let analyticsLoaded = false;
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+
+        // Consent Mode: valori negati per impostazione predefinita.
+        // Il file esterno di Google Analytics non viene caricato prima dell'accettazione.
+        window.gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            functionality_storage: 'granted',
+            security_storage: 'granted',
+            wait_for_update: 500
+        });
+
+        function readConsent() {
+            try {
+                const raw = localStorage.getItem(CONSENT_KEY);
+                if (!raw) return null;
+                const saved = JSON.parse(raw);
+                if (!saved || !['accepted', 'rejected'].includes(saved.value) || !saved.timestamp) return null;
+                const age = Date.now() - Number(saved.timestamp);
+                const maxAge = CONSENT_DURATION_DAYS * 24 * 60 * 60 * 1000;
+                if (age > maxAge) {
+                    localStorage.removeItem(CONSENT_KEY);
+                    return null;
+                }
+                return saved.value;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function saveConsent(value) {
+            try {
+                localStorage.setItem(CONSENT_KEY, JSON.stringify({
+                    value: value,
+                    timestamp: Date.now()
+                }));
+            } catch (error) {
+                // La scelta resta valida per la sessione anche se localStorage non è disponibile.
+            }
+        }
+
+        function deleteAnalyticsCookies() {
+            const cookieNames = document.cookie
+                .split(';')
+                .map(function (cookie) { return cookie.split('=')[0].trim(); })
+                .filter(function (name) {
+                    return name === '_ga' || name === '_gid' || name === '_gat' || name.indexOf('_ga_') === 0;
+                });
+
+            const host = window.location.hostname;
+            const domains = ['', host, '.' + host];
+            cookieNames.forEach(function (name) {
+                domains.forEach(function (domain) {
+                    const domainPart = domain ? '; domain=' + domain : '';
+                    document.cookie = name + '=; Max-Age=0; path=/' + domainPart + '; SameSite=Lax';
+                });
+            });
+        }
+
+        function loadAnalytics() {
+            if (analyticsLoaded || document.querySelector('script[data-dynames-ga="true"]')) return;
+            analyticsLoaded = true;
+
+            window.gtag('consent', 'update', {
+                analytics_storage: 'granted',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied'
+            });
+
+            window.gtag('js', new Date());
+            window.gtag('config', GA_MEASUREMENT_ID, {
+                allow_google_signals: false,
+                allow_ad_personalization_signals: false
+            });
+
+            const script = document.createElement('script');
+            script.async = true;
+            script.src='https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
+            script.dataset.dynamesGa = 'true';
+            document.head.appendChild(script);
+        }
+
+        function setConsent(value, reloadAfterRejection) {
+            saveConsent(value);
+            if (value === 'accepted') {
+                loadAnalytics();
+            } else {
+                window.gtag('consent', 'update', {
+                    analytics_storage: 'denied',
+                    ad_storage: 'denied',
+                    ad_user_data: 'denied',
+                    ad_personalization: 'denied'
+                });
+                deleteAnalyticsCookies();
+                if (reloadAfterRejection && analyticsLoaded) {
+                    window.location.reload();
+                    return;
+                }
+            }
+            updateConsentInterface(value);
+        }
+
+        function injectConsentStyles() {
+            if (document.getElementById('dynames-consent-styles')) return;
+            const style = document.createElement('style');
+            style.id = 'dynames-consent-styles';
+            style.textContent = `
+                #dynames-consent-banner,
+                #dynames-cookie-settings {
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+                #dynames-consent-banner {
+                    position: fixed;
+                    left: 1rem;
+                    right: 1rem;
+                    bottom: 1rem;
+                    z-index: 2147483646;
+                    max-width: 760px;
+                    margin: 0 auto;
+                    padding: 1.15rem 1.25rem;
+                    color: #f8fafc;
+                    background: rgba(11, 17, 32, 0.98);
+                    border: 1px solid rgba(255, 255, 255, 0.18);
+                    border-top: 4px solid #b8935a;
+                    border-radius: 8px;
+                    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.34);
+                }
+                #dynames-consent-banner[hidden],
+                #dynames-cookie-settings[hidden] {
+                    display: none !important;
+                }
+                .dynames-consent-title {
+                    margin: 0 0 0.45rem;
+                    color: #ffffff;
+                    font-size: 1.05rem;
+                    font-weight: 700;
+                    line-height: 1.3;
+                }
+                .dynames-consent-text {
+                    margin: 0;
+                    color: #dbe4ef;
+                    font-size: 0.92rem;
+                    line-height: 1.55;
+                }
+                .dynames-consent-text a {
+                    color: #f0d6ad;
+                    text-decoration: underline;
+                    text-underline-offset: 2px;
+                }
+                .dynames-consent-actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                    gap: 0.7rem;
+                    margin-top: 1rem;
+                }
+                .dynames-consent-btn {
+                    min-width: 118px;
+                    padding: 0.72rem 1rem;
+                    border: 1px solid #ffffff;
+                    border-radius: 5px;
+                    font: inherit;
+                    font-size: 0.9rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                .dynames-consent-btn:focus-visible,
+                #dynames-cookie-settings:focus-visible {
+                    outline: 3px solid #f0d6ad;
+                    outline-offset: 3px;
+                }
+                .dynames-consent-reject {
+                    color: #ffffff;
+                    background: transparent;
+                }
+                .dynames-consent-accept {
+                    color: #0b1120;
+                    background: #ffffff;
+                }
+                #dynames-cookie-settings {
+                    position: fixed;
+                    left: 0.75rem;
+                    bottom: 0.75rem;
+                    z-index: 2147483645;
+                    padding: 0.55rem 0.75rem;
+                    color: #ffffff;
+                    background: #0b1120;
+                    border: 1px solid rgba(255, 255, 255, 0.35);
+                    border-radius: 999px;
+                    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+                    font-size: 0.76rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                @media (max-width: 600px) {
+                    #dynames-consent-banner {
+                        left: 0.6rem;
+                        right: 0.6rem;
+                        bottom: 0.6rem;
+                        padding: 1rem;
+                    }
+                    .dynames-consent-actions {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                    }
+                    .dynames-consent-btn {
+                        width: 100%;
+                        min-width: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function buildConsentInterface() {
+            if (document.getElementById('dynames-consent-banner')) return;
+            injectConsentStyles();
+
+            const banner = document.createElement('section');
+            banner.id = 'dynames-consent-banner';
+            banner.setAttribute('role', 'dialog');
+            banner.setAttribute('aria-labelledby', 'dynames-consent-title');
+            banner.setAttribute('aria-describedby', 'dynames-consent-description');
+            banner.innerHTML = `
+                <h2 class="dynames-consent-title" id="dynames-consent-title">Preferenze per i dati statistici</h2>
+                <p class="dynames-consent-text" id="dynames-consent-description">
+                    Utilizziamo Google Analytics 4 solo con il tuo consenso, per conoscere in forma aggregata le pagine visitate e migliorare DYNAMES. Se rifiuti, il tag Analytics non viene caricato. Puoi cambiare scelta in qualsiasi momento. <a href="/Privacy-Policy.html#cookie-analytics">Informativa privacy e cookie</a>.
+                </p>
+                <div class="dynames-consent-actions">
+                    <button type="button" class="dynames-consent-btn dynames-consent-reject" id="dynames-consent-reject">Rifiuta</button>
+                    <button type="button" class="dynames-consent-btn dynames-consent-accept" id="dynames-consent-accept">Accetta</button>
+                </div>
+            `;
+
+            const settings = document.createElement('button');
+            settings.id = 'dynames-cookie-settings';
+            settings.type = 'button';
+            settings.textContent = 'Preferenze cookie';
+            settings.setAttribute('aria-label', 'Modifica le preferenze relative ai cookie e ai dati statistici');
+            settings.hidden = true;
+
+            document.body.appendChild(banner);
+            document.body.appendChild(settings);
+
+            document.getElementById('dynames-consent-accept').addEventListener('click', function () {
+                setConsent('accepted', false);
+            });
+            document.getElementById('dynames-consent-reject').addEventListener('click', function () {
+                setConsent('rejected', true);
+            });
+            settings.addEventListener('click', function () {
+                banner.hidden = false;
+                settings.hidden = true;
+                const rejectButton = document.getElementById('dynames-consent-reject');
+                if (rejectButton) rejectButton.focus();
+            });
+        }
+
+        function updateConsentInterface(value) {
+            const banner = document.getElementById('dynames-consent-banner');
+            const settings = document.getElementById('dynames-cookie-settings');
+            if (!banner || !settings) return;
+
+            if (value === 'accepted' || value === 'rejected') {
+                banner.hidden = true;
+                settings.hidden = false;
+            } else {
+                banner.hidden = false;
+                settings.hidden = true;
+            }
+        }
+
+        const savedConsent = readConsent();
+        if (savedConsent === 'accepted') {
+            loadAnalytics();
+        }
+
+        function initialiseConsentInterface() {
+            buildConsentInterface();
+            updateConsentInterface(savedConsent);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialiseConsentInterface, { once: true });
+        } else {
+            initialiseConsentInterface();
+        }
+
+        window.DynamesConsent = {
+            accept: function () { setConsent('accepted', false); },
+            reject: function () { setConsent('rejected', true); },
+            open: function () {
+                buildConsentInterface();
+                updateConsentInterface(null);
+            },
+            current: readConsent
+        };
+    }());
+    </script><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>DYNAMES | Minaccia cognitiva e comunità locali</title><meta content="Il White Paper di Guglielmo Pulcini analizza le vulnerabilità cognitive delle comunità locali, il disordine informativo e la resilienza democratica, con attenzione al rigore dell’attribuzione e alla tutela del dissenso legittimo." name="description"/><link href="https://www.dynames.it/pubblicazioni/2026.12.08-Minaccia-cognitiva-e-comunita-locali.html" rel="canonical"/><meta content="Guglielmo Pulcini" name="author"/><meta content="index,follow,max-image-preview:large" name="robots"/><meta content="it_IT" property="og:locale"/><meta content="article" property="og:type"/><meta content="DYNAMES" property="og:site_name"/><meta content="Minaccia cognitiva e comunità locali" property="og:title"/><meta content="Il White Paper di Guglielmo Pulcini analizza le vulnerabilità cognitive delle comunità locali, il disordine informativo e la resilienza democratica, con attenzione al rigore dell’attribuzione e alla tutela del dissenso legittimo." property="og:description"/><meta content="https://www.dynames.it/pubblicazioni/2026.12.08-Minaccia-cognitiva-e-comunita-locali.html" property="og:url"/><meta content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-share.jpg" property="og:image"/><meta content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-share.jpg" property="og:image:secure_url"/><meta content="image/jpeg" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="Copertina del White Paper Minaccia cognitiva e comunità locali" property="og:image:alt"/><meta content="summary_large_image" name="twitter:card"/><meta content="Minaccia cognitiva e comunità locali" name="twitter:title"/><meta content="Il White Paper di Guglielmo Pulcini analizza le vulnerabilità cognitive delle comunità locali, il disordine informativo e la resilienza democratica, con attenzione al rigore dell’attribuzione e alla tutela del dissenso legittimo." name="twitter:description"/><meta content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-share.jpg" name="twitter:image"/><meta content="2026-12-08" property="article:published_time"/><meta content="Informazione e Dominio Cognitivo" property="article:section"/><meta content="Minaccia cognitiva e comunità locali" name="citation_title"/><meta content="Guglielmo Pulcini" name="citation_author"/><meta content="2026/12/08" name="citation_publication_date"/><meta content="10.5281/zenodo.24987780" name="citation_doi"/><meta content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali_Pulcini_DYNAMES.pdf" name="citation_pdf_url"/><meta content="DYNAMES – Fondazione Boscacci ETS" name="citation_publisher"/><meta content="it" name="citation_language"/><meta content="Minaccia cognitiva e comunità locali" name="DC.title"/><meta content="Pulcini, Guglielmo" name="DC.creator"/><meta content="2026-12-08" name="DC.date"/><meta content="White Paper" name="DC.type"/><meta content="https://doi.org/10.5281/zenodo.24987780" name="DC.identifier"/><link href="https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali_Pulcini_DYNAMES.pdf" rel="alternate" title="Documento integrale" type="application/pdf"/><link href="https://doi.org/10.5281/zenodo.24987780" rel="alternate" title="DOI Zenodo"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/><style>
+    :root {
+        --night-blue: #0b1120;
+        --deep-blue: #294967;
+        --slate-grey: #334155;
+        --light-grey: #f8fafc;
+        --optical-white: #ffffff;
+        --accent: #1e3a8a;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --text-light: #cbd5e1;
+        --paper-bg: #fdfbf7;
+        --gold-accent: #b8935a;
+        --border: #e2e8f0;
+        --dynames-blue: #0b1c2d;
+        --dynames-grey: #ededed;
+        --dynames-electric: #27a8ff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: var(--paper-bg);
+        color: var(--text-primary);
+        line-height: 1.8;
+        font-size: 1.08rem;
+    }
+    h1, h2, h3, .brand, .button, .small-label, .cover-kicker, .cover-series {
+        font-family: 'Montserrat', sans-serif;
+    }
+    .serif-heading { font-family: 'Playfair Display', serif; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    .article-container { max-width: 920px; margin: 0 auto; padding: 0 2rem; }
+
+    header {
+        background: var(--optical-white);
+        border-bottom: 2px solid var(--night-blue);
+        padding: 1rem 0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+    .brand a { text-decoration: none; }
+    .brand .brand-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--night-blue);
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+    .brand-logo { width: auto; height: 40px; }
+    .brand p {
+        margin-top: 2px;
+        color: var(--slate-grey);
+        font-size: .65rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .desktop-nav { display: flex; align-items: center; gap: 2rem; }
+    .desktop-nav a {
+        color: var(--night-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: color .25s;
+    }
+    .desktop-nav a:hover, .desktop-nav a.active { color: var(--gold-accent); }
+    .back-nav { padding: 2rem 0; }
+    .back-nav a {
+        color: var(--slate-grey);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+    .back-nav a:hover { color: var(--gold-accent); }
+
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(270px, .75fr);
+        align-items: center;
+        gap: 4rem;
+        margin-bottom: 4rem;
+    }
+    .article-category {
+        display: block;
+        margin-bottom: 1.2rem;
+        color: var(--gold-accent);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .article-title {
+        margin-bottom: 1.5rem;
+        color: var(--night-blue);
+        font-size: clamp(2.45rem, 5.5vw, 4.2rem);
+        line-height: 1.04;
+    }
+    .article-subtitle {
+        margin-bottom: 2rem;
+        color: var(--slate-grey);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.28rem;
+        font-style: italic;
+        line-height: 1.5;
+    }
+    .article-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem 1.2rem;
+        padding: 1rem 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        color: var(--slate-grey);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .8rem;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .meta-author { color: var(--night-blue); font-weight: 700; }
+
+    .cover-card {
+        min-height: 468px;
+        padding: .65rem;
+        border: 1px solid #d8dde3;
+        background: var(--dynames-grey);
+        box-shadow: 0 24px 44px rgba(11, 28, 45, .2);
+        transform: rotate(.6deg);
+    }
+    .publication-cover {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        min-height: 445px;
+        height: 100%;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 76% 31%, rgba(39, 168, 255, .12), transparent 31%),
+            linear-gradient(145deg, #102946 0%, var(--dynames-blue) 58%, #071321 100%);
+        color: white;
+    }
+    .publication-cover::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        right: -12%;
+        bottom: -16%;
+        left: -12%;
+        height: 47%;
+        background: var(--dynames-grey);
+        transform: rotate(-8deg);
+    }
+    .publication-cover::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        right: -56px;
+        bottom: 12px;
+        width: 155px;
+        height: 155px;
+        border: 1px solid rgba(39, 168, 255, .28);
+        border-radius: 50%;
+    }
+    .cover-brand {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding: 1.25rem 1.35rem 0;
+    }
+    .cover-brand-mark {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        filter: grayscale(1) brightness(0) invert(1);
+    }
+    .cover-brand-copy { display: flex; flex-direction: column; line-height: 1.1; }
+    .cover-brand-copy strong {
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: .15em;
+    }
+    .cover-brand-copy span {
+        margin-top: .3rem;
+        color: #c6d1dc;
+        font-family: 'Montserrat', sans-serif;
+        font-size: .46rem;
+        letter-spacing: .08em;
+    }
+    .cover-copy {
+        position: relative;
+        z-index: 3;
+        width: 89%;
+        margin: 2.5rem 1.7rem 7.4rem;
+    }
+    .cover-series {
+        margin-bottom: .65rem;
+        color: #8fd3ff;
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+    }
+    .cover-kicker {
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: .34rem .65rem;
+        border: 1px solid rgba(255,255,255,.35);
+        color: white;
+        font-size: .58rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .cover-title {
+        max-width: 300px;
+        color: white;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.08;
+    }
+    .cover-network {
+        position: absolute;
+        z-index: 2;
+        top: 85px;
+        right: -48px;
+        width: 270px;
+        height: 270px;
+        opacity: .34;
+        fill: var(--dynames-electric);
+        stroke: var(--dynames-electric);
+        stroke-width: 1.15;
+    }
+    .cover-footer {
+        position: absolute;
+        z-index: 3;
+        right: 1.35rem;
+        bottom: 1.15rem;
+        left: 1.35rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        color: var(--dynames-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+    .cover-year { color: #507493; font-size: .62rem; }
+
+    .article-body { padding-bottom: 5rem; }
+    .download-box, .contents-panel, .author-card {
+        display: grid;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        background: var(--optical-white);
+    }
+    .download-box { grid-template-columns: minmax(0, 1fr) 384px; align-items: center; }
+    .download-box h2, .contents-panel h2 { margin: .2rem 0 .65rem; color: var(--night-blue); font-size: 1.9rem; }
+    .download-box p { color: var(--text-secondary); }
+    .download-action { display: flex; flex-direction: column; gap: 1rem; }
+    .download-cover {
+        display: block;
+        width: 100%;
+        max-width: 384px;
+        height: auto;
+        margin: 0 auto;
+        border: 1px solid #d8e4ec;
+        box-shadow: 0 10px 24px rgba(11, 28, 45, .16);
+    }
+    .download-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
+        margin-top: 1.35rem;
+        padding-top: 1.15rem;
+        border-top: 1px solid var(--border);
+    }
+    .download-meta div { min-width: 150px; }
+    .download-meta strong, .download-meta a {
+        display: block;
+        margin-top: .25rem;
+        color: var(--night-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .88rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .download-meta a:hover { color: var(--accent); text-decoration: underline; }
+    .small-label {
+        color: var(--gold-accent);
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .button {
+        display: inline-block;
+        padding: .95rem 1.35rem;
+        background: var(--night-blue);
+        color: white;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-align: center;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: background .2s, transform .2s;
+    }
+    .button:hover { background: var(--accent); transform: translateY(-2px); }
+    .contents-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .7rem 2rem;
+        margin: .7rem 0 0 1.3rem;
+    }
+    .contents-list a { color: var(--accent); text-decoration: none; }
+    .contents-list a:hover { text-decoration: underline; }
+    .paper-section { margin: 4rem 0; }
+    .paper-section h2 { margin: .35rem 0 1.35rem; color: var(--night-blue); font-size: 2.35rem; line-height: 1.15; }
+    .paper-section p { margin-bottom: 1.15rem; text-align: justify; }
+    .abstract-section {
+        padding: 2rem;
+        border-left: 4px solid var(--gold-accent);
+        background: var(--optical-white);
+    }
+    .pull-quote {
+        margin: 4rem 0;
+        padding-left: 2rem;
+        border-left: 3px solid var(--dynames-electric);
+        color: var(--deep-blue);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.55rem;
+        font-style: italic;
+        line-height: 1.45;
+    }
+    .paper-figure {
+        margin: 2.2rem 0;
+        padding: 1rem;
+        border: 1px solid #d8e4ec;
+        background: var(--optical-white);
+        box-shadow: 0 12px 28px rgba(11, 28, 45, .08);
+    }
+    .paper-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+    }
+    .paper-figure--portrait img { max-width: 620px; }
+    .paper-figure figcaption {
+        margin-top: .9rem;
+        color: var(--text-secondary);
+        font-size: .86rem;
+        line-height: 1.55;
+    }
+    .paper-figure figcaption strong {
+        display: block;
+        margin-bottom: .15rem;
+        color: var(--night-blue);
+    }
+    .paper-figure a, .references a { color: var(--accent); word-break: break-word; }
+    .bibliography { padding-top: 1rem; border-top: 1px solid var(--border); }
+    .references { margin-left: 1.4rem; }
+    .references li { margin-bottom: 1rem; padding-left: .35rem; }
+    .author-card { grid-template-columns: 150px minmax(0, 1fr); align-items: start; margin-top: 4rem; }
+    .author-card img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        filter: grayscale(.1);
+    }
+    .author-card h2 { margin: .15rem 0 .2rem; color: var(--night-blue); font-size: 2rem; }
+    .author-role {
+        margin-bottom: .75rem;
+        color: var(--gold-accent);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .author-card p { color: var(--text-secondary); line-height: 1.65; }
+    .author-card a { color: var(--accent); }
+    footer { padding: 3rem 0; background: var(--night-blue); color: var(--text-light); text-align: center; }
+    footer h3 { margin-bottom: .6rem; color: white; letter-spacing: .12em; }
+    footer p { font-size: .82rem; }
+
+    @media (max-width: 980px) {
+        .desktop-nav { display: none; }
+        .hero { grid-template-columns: 1fr; gap: 2.5rem; }
+        .cover-card { width: min(390px, 100%); margin: 0 auto; }
+    }
+    @media (max-width: 660px) {
+        body { font-size: 1rem; }
+        .container, .article-container { padding-right: 1.25rem; padding-left: 1.25rem; }
+        .article-title { font-size: 2.45rem; }
+        .download-box, .contents-list, .author-card { grid-template-columns: 1fr; }
+        .download-box, .contents-panel, .author-card, .abstract-section { padding: 1.45rem; }
+        .button { width: 100%; }
+        .paper-section p { text-align: left; }
+        .paper-section h2 { font-size: 2rem; }
+        .author-card img { width: 120px; height: 120px; }
+    }
+
+    .hero--publication { display: block; }
+    .section-summaries { display: grid; gap: 0; margin-top: 1rem; }
+    .section-summary {
+        display: grid;
+        grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr);
+        gap: 1.5rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid var(--border);
+    }
+    .section-summary:first-child { border-top: 0; }
+    .section-summary h3 {
+        color: var(--night-blue);
+        font-size: 1rem;
+        line-height: 1.35;
+    }
+    .section-summary p {
+        color: var(--text-secondary);
+        font-size: .98rem;
+        line-height: 1.55;
+    }
+    @media (max-width: 760px) {
+        .section-summary { grid-template-columns: 1fr; gap: .45rem; }
+    }
+    @media (max-width: 460px) {
+        .download-meta { display: grid; grid-template-columns: 1fr; gap: .85rem; }
+    }
+
+    .extended-abstract-intro {
+        margin: 3.5rem 0 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .extended-abstract-intro p,
+    .extended-paper-section p { margin-bottom: 1.15rem; text-align: justify; }
+    .extended-paper-section { margin: 3.3rem 0; }
+    .extended-paper-section h2 {
+        margin: .35rem 0 1.25rem;
+        color: var(--night-blue);
+        font-family: 'Playfair Display', serif;
+        font-size: 2.15rem;
+        line-height: 1.18;
+    }
+    .extended-paper-section h3 {
+        margin: 1.7rem 0 .75rem;
+        color: var(--deep-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1.05rem;
+        line-height: 1.4;
+    }
+    .contents-links { margin: .8rem 0 0 1.35rem; }
+    .contents-links li { margin-bottom: .55rem; padding-left: .2rem; }
+    .contents-links a { color: var(--accent); text-decoration: none; }
+    .contents-links a:hover { text-decoration: underline; }
+    .citation-box {
+        margin: 4rem 0;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--gold-accent);
+        background: var(--optical-white);
+    }
+    .citation-box h2 { margin: .25rem 0 1rem; color: var(--night-blue); font-size: 1.8rem; }
+    .citation-text {
+        padding: 1rem 1.1rem;
+        background: var(--light-grey);
+        border-left: 3px solid var(--dynames-electric);
+        color: var(--text-primary);
+        font-size: .96rem;
+        line-height: 1.65;
+    }
+    .citation-links { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1rem; }
+    .citation-links a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .citation-links a:hover { text-decoration: underline; }
+    .license-note { margin-top: 1rem; color: var(--text-secondary); font-size: .9rem; }
+
+</style><style>.hero--publication{display:block} .publication-intro{max-width:850px} .publication-intro .article-title{font-size:clamp(2rem,4.5vw,3.55rem);line-height:1.13} .publication-subheading{font-family:"Playfair Display",serif;font-size:1.28rem;font-style:italic;line-height:1.55;color:#334155;margin:0 0 1.8rem} .download-action img{aspect-ratio:595 / 842;object-fit:contain} .paper-section p{margin-bottom:1.15rem} .citation-text{word-break:break-word} @media(max-width:660px){.publication-intro .article-title{font-size:2rem}}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": ["ScholarlyArticle", "Report"], "headline": "Minaccia cognitiva e comunità locali", "description": "La minaccia cognitiva designa un insieme di pratiche di influenza che, oltre la mera diffusione di contenuti falsi o fuorvianti, intervengono sui processi attraverso i quali individui e comunità interpretano la realtà, costruiscono relazioni fiduciarie, attribuiscono responsabilità e percepiscono rischi e appartenenze. Le controversie seguite alle manifestazioni di Milano dell’ottobre 2026 hanno riaperto un interrogativo centrale per gli studi sulla sicurezza: quali evidenze consentono di distinguere la conflittualità sociale spontanea, la sua amplificazione informativa e l’eventuale esistenza di operazioni intenzionali di manipolazione cognitiva? Muovendo da tale questione, senza assumere Milano quale ulteriore caso empirico, il contributo propone una rilettura retrospettiva delle vulnerabilità delle comunità locali, intese non come semplici terminali periferici delle dinamiche strategiche, ma come spazi nei quali fratture sociali preesistenti, narrazioni manipolatorie e processi di polarizzazione possono interagire, producendo sfiducia istituzionale, radicalizzazione e tensioni di ordine pubblico. Attraverso l’analisi dei meccanismi delle camere d’eco, del microtargeting e della polarizzazione affettiva, nonché l’esame dei precedenti di Tor Sapienza e Tor Maura, dell’assalto alla CGIL, delle proteste agricole e dei ricorrenti fenomeni di panico morale territorializzato, l’articolo indaga le condizioni che permettono di distinguere vulnerabilità contestuali, disordine informativo, strumentalizzazione intenzionale ed eventuali interferenze coordinate. Ne emerge una concezione della resilienza democratica fondata non soltanto sulla capacità delle istituzioni di interpretare congiuntamente spazio fisico, ambiente digitale e clima emotivo delle comunità, ma anche sul rigore dell’attribuzione, sulla proporzionalità dell’intervento e sulla salvaguardia del dissenso legittimo. La tesi conclusiva è che riconoscere la minaccia cognitiva significhi tanto individuare le possibili interferenze ostili quanto evitare di ricondurre automaticamente a esse la complessità dei conflitti sociali, preservando così la fiducia istituzionale e le condizioni stesse della convivenza democratica.", "author": {"@type": "Person", "name": "Guglielmo Pulcini", "url": "https://www.dynames.it/chi-siamo.html"}, "publisher": {"@type": "Organization", "name": "DYNAMES – Fondazione Boscacci ETS", "url": "https://www.dynames.it/"}, "datePublished": "2026-12-08", "inLanguage": "it", "articleSection": "Informazione e Dominio Cognitivo", "genre": "White Paper", "version": "1.0", "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.24987780"}, "image": "https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-share.jpg", "url": "https://www.dynames.it/pubblicazioni/2026.12.08-Minaccia-cognitiva-e-comunita-locali.html", "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": "https://www.dynames.it/pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali_Pulcini_DYNAMES.pdf"}}</script><style>.download-action img{aspect-ratio:auto;height:auto;object-fit:contain} .abstract-section p[lang="en"]{hyphens:auto}</style></head><body><header><div class="container header-inner"><div class="brand"><a href="../index.html"><div class="brand-heading"><img alt="Logo DYNAMES" class="brand-logo" src="../assets/logo%20DYNAMES%20positivo%20-%20quadrato.png"/>DYNAMES</div><p>Governance di Forze e Sistemi</p></a></div><nav class="desktop-nav"><a href="../index.html">HOME</a><a href="../hub.html">ANALISI &amp; ARTICOLI</a><a class="active" href="../pubblicazioni.html">PUBBLICAZIONI</a><a href="../eventi.html">EVENTI</a><a href="../chi-siamo.html">CHI SIAMO</a><a href="../temi-e-collaborazioni.html">TEMI E COLLABORAZIONI</a></nav></div></header><div class="container back-nav"><a href="../pubblicazioni.html">← Torna alle Pubblicazioni</a></div><main><article class="article-container"><section class="hero hero--publication"><div class="publication-intro"><span class="article-category">Informazione e Dominio Cognitivo · White Paper</span><h1 class="serif-heading article-title">Minaccia cognitiva e comunità locali</h1><div class="article-meta"><span class="meta-author">A cura di · Guglielmo Pulcini</span><span>White Paper · Versione 1.0 · ITA</span><time datetime="2026-12-08">8 dicembre 2026</time></div></div></section><div class="article-body"><section class="download-box"><div><span class="small-label">DYNAMES Paper &amp; Dossier</span><h2 class="serif-heading">Scarica il White Paper</h2><p>Il testo integrale in lingua italiana (32 pagine), con abstract in inglese, note e riferimenti bibliografici, è disponibile in PDF.</p><div class="download-meta"><div><span class="small-label">A cura di</span><strong>Guglielmo Pulcini</strong></div><div><span class="small-label">DOI</span><a href="https://doi.org/10.5281/zenodo.24987780" rel="noopener noreferrer" target="_blank">10.5281/zenodo.24987780</a></div><div><span class="small-label">Area tematica</span><strong>Informazione e Dominio Cognitivo</strong></div></div></div><div class="download-action"><img alt="Copertina originale del White Paper Minaccia cognitiva e comunità locali" class="download-cover" height="2013" loading="eager" src="Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-copertina.jpg" width="1425"/><a class="button" download="" href="Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali_Pulcini_DYNAMES.pdf">Scarica il PDF integrale</a></div></section><section class="paper-section abstract-section" id="sintesi"><span class="small-label">Executive summary · testo originale</span><h2 class="serif-heading">Minaccia cognitiva e comunità locali</h2><p>La minaccia cognitiva designa un insieme di pratiche di influenza che, oltre la mera diffusione di contenuti falsi o fuorvianti, intervengono sui processi attraverso i quali individui e comunità interpretano la realtà, costruiscono relazioni fiduciarie, attribuiscono responsabilità e percepiscono rischi e appartenenze. Le controversie seguite alle manifestazioni di Milano dell’ottobre 2026 hanno riaperto un interrogativo centrale per gli studi sulla sicurezza: quali evidenze consentono di distinguere la conflittualità sociale spontanea, la sua amplificazione informativa e l’eventuale esistenza di operazioni intenzionali di manipolazione cognitiva? Muovendo da tale questione, senza assumere Milano quale ulteriore caso empirico, il contributo propone una rilettura retrospettiva delle vulnerabilità delle comunità locali, intese non come semplici terminali periferici delle dinamiche strategiche, ma come spazi nei quali fratture sociali preesistenti, narrazioni manipolatorie e processi di polarizzazione possono interagire, producendo sfiducia istituzionale, radicalizzazione e tensioni di ordine pubblico. Attraverso l’analisi dei meccanismi delle camere d’eco, del microtargeting e della polarizzazione affettiva, nonché l’esame dei precedenti di Tor Sapienza e Tor Maura, dell’assalto alla CGIL, delle proteste agricole e dei ricorrenti fenomeni di panico morale territorializzato, l’articolo indaga le condizioni che permettono di distinguere vulnerabilità contestuali, disordine informativo, strumentalizzazione intenzionale ed eventuali interferenze coordinate. Ne emerge una concezione della resilienza democratica fondata non soltanto sulla capacità delle istituzioni di interpretare congiuntamente spazio fisico, ambiente digitale e clima emotivo delle comunità, ma anche sul rigore dell’attribuzione, sulla proporzionalità dell’intervento e sulla salvaguardia del dissenso legittimo. La tesi conclusiva è che riconoscere la minaccia cognitiva significhi tanto individuare le possibili interferenze ostili quanto evitare di ricondurre automaticamente a esse la complessità dei conflitti sociali, preservando così la fiducia istituzionale e le condizioni stesse della convivenza democratica.</p></section><section class="paper-section abstract-section" id="abstract-en" lang="en"><span class="small-label">Abstract · English</span><h2 class="serif-heading">Cognitive threats and local communities</h2><p>Cognitive threats encompass a range of influence practices that go beyond the mere dissemination of false or misleading information, targeting the processes through which individuals and communities interpret reality, establish relationships of trust, assign responsibility, and perceive risks and collective identities. The controversies surrounding the demonstrations in Milan in October 2026 have renewed a central question in security studies: what evidence is required to distinguish spontaneous social conflict, its amplification within the information environment, and the possible existence of deliberate cognitive manipulation operations? Taking this question as its starting point, without treating the Milan events as an empirical case study, this article offers a retrospective reassessment of the vulnerabilities of local communities, understood not as peripheral recipients of broader strategic dynamics, but as environments in which pre-existing social divisions, manipulative narratives, and processes of polarization may interact, fostering institutional distrust, radicalization, and public-order tensions. By examining the mechanisms of echo chambers, microtargeting, and affective polarization, alongside the cases of Tor Sapienza and Tor Maura, the attack on the headquarters of the Italian General Confederation of Labour (CGIL), farmers’ protests, and recurring episodes of localized moral panic, the article investigates the conditions under which contextual vulnerabilities, information disorder, deliberate exploitation, and potential coordinated interference can be analytically distinguished. The analysis advances a conception of democratic resilience grounded not only in the ability of institutions to interpret physical space, the digital environment, and the collective emotional climate of communities as interconnected dimensions, but also in rigorous attribution, proportionality of institutional responses, and the protection of legitimate dissent. Its central argument is that recognizing cognitive threats requires both the ability to identify potential hostile interference and the analytical discipline to avoid automatically attributing the complexity of social conflicts to such operations, thereby preserving institutional trust and the fundamental conditions of democratic coexistence.</p></section><section aria-labelledby="indice-title" class="contents-panel"><span class="small-label">Dentro il White Paper</span><h2 class="serif-heading" id="indice-title">Il documento in sintesi</h2><ol class="contents-links"><li><a href="#introduzione">1. Introduzione</a></li><li><a href="#frammentazione">2. Frammentazione sociale, camere d’eco e radicalizzazione</a></li><li><a href="#territorializzazione">3. La territorializzazione della minaccia: ecosistemi informativi e ordine pubblico</a></li><li><a href="#precedenti-internazionali">3.1. La vulnerabilità sistemica delle democrazie aperte: i precedenti d’oltremanica</a></li><li><a href="#casi-italiani">3.2. La declinazione nazionale: disordine informativo e crisi locali in Italia</a></li><li><a href="#tor-sapienza-tor-maura">3.2.1. La rivolta di Tor Sapienza (2014) e la sindrome di Tor Maura (2019)</a></li><li><a href="#cgil">3.2.2. Assalto alla sede della CGIL (2021)</a></li><li><a href="#proteste-trattori">3.2.3. Le proteste dei trattori (2024)</a></li><li><a href="#furgone-bianco">3.2.4. La psicosi del “furgone bianco”</a></li><li><a href="#pandemia">4. La “long tail” pandemica: erosione fiduciaria e della conflittualità istituzionale locale</a></li><li><a href="#resilienza">5. Osservazione locale, microtargeting e resilienza istituzionale</a></li></ol></section><div class="extended-abstract-intro"><span class="small-label">Guida alla lettura</span><h2 class="serif-heading">Minacce cognitive, comunità locali e resilienza democratica</h2><p>La guida alla lettura sintetizza le sezioni del White Paper, seguendone l’indice originale. Per le argomentazioni complete, le fonti e le precisazioni dell’autore si rinvia al PDF integrale.</p></div><section class="extended-paper-section" id="introduzione"><span class="small-label">Sezione 1</span><h2>Introduzione</h2><p>Il contributo prende le controversie sulle manifestazioni milanesi dell’ottobre 2026 come punto di partenza, non come caso empirico aggiuntivo. Distingue la conflittualità spontanea, la sua amplificazione informativa e l’eventuale interferenza intenzionale. La plausibilità di una regia ostile non costituisce una prova: l’attribuzione richiede riscontri indipendenti e la verifica delle spiegazioni alternative.</p></section><section class="extended-paper-section" id="frammentazione"><span class="small-label">Sezione 2</span><h2>Frammentazione sociale, camere d’eco e radicalizzazione</h2><p>Le pressioni cognitive si innestano spesso su fratture sociali preesistenti. Camere d’eco digitali e fisiche, polarizzazione affettiva e meccanismi di conferma possono irrigidire le identità e logorare la fiducia. Il paper evidenzia però che la radicalizzazione non segue un percorso automatico e che il dissenso intenso non equivale a violenza o a interferenza ostile.</p></section><section class="extended-paper-section" id="territorializzazione"><span class="small-label">Sezione 3</span><h2>La territorializzazione della minaccia: ecosistemi informativi e ordine pubblico</h2><p>Il territorio rappresenta il punto di contatto tra spazio informativo e dinamiche sociali. Il confronto tra precedenti internazionali e italiani consente di studiare il rapporto tra narrazioni, vulnerabilità e conflittualità, senza presupporre che ogni protesta sia manipolata.</p></section><section class="extended-paper-section" id="precedenti-internazionali"><span class="small-label">Sezione 3.1</span><h2>La vulnerabilità sistemica delle democrazie aperte: i precedenti d’oltremanica</h2><p>Il paper esamina alcuni episodi nel Regno Unito e in Irlanda per illustrare come disinformazione e polarizzazione possano incidere sulla coesione locale. Le differenze tra i casi richiedono cautela nell’interpretazione e nell’attribuzione di responsabilità.</p></section><section class="extended-paper-section" id="casi-italiani"><span class="small-label">Sezione 3.2</span><h2>La declinazione nazionale: disordine informativo e crisi locali in Italia</h2><p>I precedenti italiani vengono letti alla luce delle fragilità socioeconomiche, delle dinamiche di prossimità e del ruolo dell’ambiente informativo. I casi non sono presentati come prova di un’unica matrice manipolatoria.</p></section><section class="extended-paper-section" id="tor-sapienza-tor-maura"><span class="small-label">Sezione 3.2.1</span><h2>La rivolta di Tor Sapienza (2014) e la sindrome di Tor Maura (2019)</h2><p>Le crisi delle periferie romane offrono una prospettiva sulla relazione fra marginalità, percezione di abbandono e narrazioni identitarie. Il contributo distingue i fattori endogeni dalle eventuali strumentalizzazioni delle tensioni.</p></section><section class="extended-paper-section" id="cgil"><span class="small-label">Sezione 3.2.2</span><h2>Assalto alla sede della CGIL (2021)</h2><p>Il caso permette di riflettere sulla relazione tra mobilitazione, polarizzazione e disordine informativo. L’autore richiama la necessità di non dedurre automaticamente un coordinamento unitario tra fenomeni fisici e digitali dalla loro contemporaneità.</p></section><section class="extended-paper-section" id="proteste-trattori"><span class="small-label">Sezione 3.2.3</span><h2>Le proteste dei trattori (2024)</h2><p>Le mobilitazioni agricole sono considerate nel quadro della relazione tra rivendicazioni economiche reali, narrazioni pubbliche ed eventuale sfruttamento opportunistico. Il paper distingue il legittimo dissenso dalle ipotesi di manipolazione.</p></section><section class="extended-paper-section" id="furgone-bianco"><span class="small-label">Sezione 3.2.4</span><h2>La psicosi del “furgone bianco”</h2><p>Le ricorrenti voci di pericolo locale illustrano il fenomeno del panico morale territorializzato e il possibile deterioramento della fiducia. Il paper sottolinea l’importanza di comunicazioni verificabili e di canali istituzionali credibili sul territorio.</p></section><section class="extended-paper-section" id="pandemia"><span class="small-label">Sezione 4</span><h2>La “long tail” pandemica: erosione fiduciaria e della conflittualità istituzionale locale</h2><p>Il contributo esamina la persistenza della sfiducia dopo la crisi sanitaria e le tensioni che interessano amministratori, forze dell’ordine e operatori sanitari. La coda lunga della pandemia è una chiave interpretativa possibile, non una dimostrazione di causalità esclusiva: vanno considerati anche fattori sociali, criminalità e variazioni nella propensione alla denuncia.</p></section><section class="extended-paper-section" id="resilienza"><span class="small-label">Sezione 5</span><h2>Osservazione locale, microtargeting e resilienza istituzionale</h2><p>Le comunità locali sono considerate nodi di ascolto e conoscenza del contesto. L’analisi affronta i rischi delle tecnologie persuasive e dell’intelligenza artificiale, ma insiste su alfabetizzazione informativa, formazione, comunicazione pubblica verificabile, cooperazione tra istituzioni e società civile. La resilienza richiede rigore attributivo, proporzionalità e tutela della libertà di espressione e del dissenso legittimo.</p></section><section aria-labelledby="citation-title" class="citation-box"><span class="small-label">Citazione e identificazione</span><h2 class="serif-heading" id="citation-title">Come citare il White Paper</h2><p class="citation-text">Pulcini, G. (2026). <em>Minaccia cognitiva e comunità locali</em>. DYNAMES – Fondazione Boscacci ETS. White Paper, versione 1.0. DOI: 10.5281/zenodo.24987780.</p><div class="citation-links"><a href="https://doi.org/10.5281/zenodo.24987780" rel="noopener noreferrer" target="_blank">DOI permanente</a><a href="Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali_Pulcini_DYNAMES.pdf">Documento integrale PDF</a></div></section><section aria-labelledby="autore-title" class="author-card"><img alt="Guglielmo Pulcini" height="406" loading="lazy" src="Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-autore.jpg" width="406"/><div><span class="small-label">A cura di</span><h2 class="serif-heading" id="autore-title">Guglielmo Pulcini</h2><p class="author-role">Subject Matter Expert &amp; Contributor · Diritto e Legittimità</p><p>Laureato in Giurisprudenza e in Economia Aziendale, ha approfondito la propria formazione post-universitaria negli ambiti dell’intelligence, delle discipline giuridiche e della protezione dei dati personali. È Senior Internal Auditor presso un’importante struttura strategica del Paese e ha maturato una pluriennale esperienza professionale e consulenziale nei settori della governance, dell’audit, della compliance, del project management e dell’innovazione. È iscritto all’albo degli Innovation Manager. Ufficiale di complemento della Riserva Selezionata dell’Arma dei Carabinieri, con il grado di Tenente, ha maturato esperienza di servizio presso il Dipartimento di Audit e Innovazione del Comando Generale. Svolge attività di docenza e ricerca indipendente, con particolare interesse per l’interazione tra diritto, intelligence, sicurezza nazionale, tecnologie emergenti e trasformazioni dei sistemi di governance pubblici e privati. È autore di contributi scientifici e di approfondimento pubblicati su riviste specialistiche, tra cui La Rassegna dell’Arma dei Carabinieri, CoESPU Magazine e Silvae. I suoi attuali interessi di ricerca riguardano la sovranità digitale, la sicurezza delle infrastrutture strategiche, le applicazioni dell’intelligenza artificiale nei contesti di sicurezza, le minacce cognitive e l’evoluzione dei sistemi di controllo e resilienza istituzionale.</p><p><a href="../chi-siamo.html">Scopri il profilo completo</a></p></div></section></div></article></main><footer><div class="container"><h3>DYNAMES</h3><p>Iscrizione Registro degli Operatori di Comunicazione e Postali n° 44335 a favore di FONDAZIONE BOSCACCI ETS</p><p>© 2026 DYNAMES. Tutti i diritti riservati.</p></div></footer></body></html>
