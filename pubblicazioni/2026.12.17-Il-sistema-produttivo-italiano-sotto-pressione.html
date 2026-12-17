@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="it"><head><script>
+    (function () {
+        'use strict';
+
+        const GA_MEASUREMENT_ID = 'G-CRR71TH6YJ';
+        const CONSENT_KEY = 'dynames_cookie_consent_v1';
+        const CONSENT_DURATION_DAYS = 180;
+        let analyticsLoaded = false;
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+
+        // Consent Mode: valori negati per impostazione predefinita.
+        // Il file esterno di Google Analytics non viene caricato prima dell'accettazione.
+        window.gtag('consent', 'default', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            functionality_storage: 'granted',
+            security_storage: 'granted',
+            wait_for_update: 500
+        });
+
+        function readConsent() {
+            try {
+                const raw = localStorage.getItem(CONSENT_KEY);
+                if (!raw) return null;
+                const saved = JSON.parse(raw);
+                if (!saved || !['accepted', 'rejected'].includes(saved.value) || !saved.timestamp) return null;
+                const age = Date.now() - Number(saved.timestamp);
+                const maxAge = CONSENT_DURATION_DAYS * 24 * 60 * 60 * 1000;
+                if (age > maxAge) {
+                    localStorage.removeItem(CONSENT_KEY);
+                    return null;
+                }
+                return saved.value;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function saveConsent(value) {
+            try {
+                localStorage.setItem(CONSENT_KEY, JSON.stringify({
+                    value: value,
+                    timestamp: Date.now()
+                }));
+            } catch (error) {
+                // La scelta resta valida per la sessione anche se localStorage non è disponibile.
+            }
+        }
+
+        function deleteAnalyticsCookies() {
+            const cookieNames = document.cookie
+                .split(';')
+                .map(function (cookie) { return cookie.split('=')[0].trim(); })
+                .filter(function (name) {
+                    return name === '_ga' || name === '_gid' || name === '_gat' || name.indexOf('_ga_') === 0;
+                });
+
+            const host = window.location.hostname;
+            const domains = ['', host, '.' + host];
+            cookieNames.forEach(function (name) {
+                domains.forEach(function (domain) {
+                    const domainPart = domain ? '; domain=' + domain : '';
+                    document.cookie = name + '=; Max-Age=0; path=/' + domainPart + '; SameSite=Lax';
+                });
+            });
+        }
+
+        function loadAnalytics() {
+            if (analyticsLoaded || document.querySelector('script[data-dynames-ga="true"]')) return;
+            analyticsLoaded = true;
+
+            window.gtag('consent', 'update', {
+                analytics_storage: 'granted',
+                ad_storage: 'denied',
+                ad_user_data: 'denied',
+                ad_personalization: 'denied'
+            });
+
+            window.gtag('js', new Date());
+            window.gtag('config', GA_MEASUREMENT_ID, {
+                allow_google_signals: false,
+                allow_ad_personalization_signals: false
+            });
+
+            const script = document.createElement('script');
+            script.async = true;
+            script.src='https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
+            script.dataset.dynamesGa = 'true';
+            document.head.appendChild(script);
+        }
+
+        function setConsent(value, reloadAfterRejection) {
+            saveConsent(value);
+            if (value === 'accepted') {
+                loadAnalytics();
+            } else {
+                window.gtag('consent', 'update', {
+                    analytics_storage: 'denied',
+                    ad_storage: 'denied',
+                    ad_user_data: 'denied',
+                    ad_personalization: 'denied'
+                });
+                deleteAnalyticsCookies();
+                if (reloadAfterRejection && analyticsLoaded) {
+                    window.location.reload();
+                    return;
+                }
+            }
+            updateConsentInterface(value);
+        }
+
+        function injectConsentStyles() {
+            if (document.getElementById('dynames-consent-styles')) return;
+            const style = document.createElement('style');
+            style.id = 'dynames-consent-styles';
+            style.textContent = `
+                #dynames-consent-banner,
+                #dynames-cookie-settings {
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+                #dynames-consent-banner {
+                    position: fixed;
+                    left: 1rem;
+                    right: 1rem;
+                    bottom: 1rem;
+                    z-index: 2147483646;
+                    max-width: 760px;
+                    margin: 0 auto;
+                    padding: 1.15rem 1.25rem;
+                    color: #f8fafc;
+                    background: rgba(11, 17, 32, 0.98);
+                    border: 1px solid rgba(255, 255, 255, 0.18);
+                    border-top: 4px solid #b8935a;
+                    border-radius: 8px;
+                    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.34);
+                }
+                #dynames-consent-banner[hidden],
+                #dynames-cookie-settings[hidden] {
+                    display: none !important;
+                }
+                .dynames-consent-title {
+                    margin: 0 0 0.45rem;
+                    color: #ffffff;
+                    font-size: 1.05rem;
+                    font-weight: 700;
+                    line-height: 1.3;
+                }
+                .dynames-consent-text {
+                    margin: 0;
+                    color: #dbe4ef;
+                    font-size: 0.92rem;
+                    line-height: 1.55;
+                }
+                .dynames-consent-text a {
+                    color: #f0d6ad;
+                    text-decoration: underline;
+                    text-underline-offset: 2px;
+                }
+                .dynames-consent-actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                    gap: 0.7rem;
+                    margin-top: 1rem;
+                }
+                .dynames-consent-btn {
+                    min-width: 118px;
+                    padding: 0.72rem 1rem;
+                    border: 1px solid #ffffff;
+                    border-radius: 5px;
+                    font: inherit;
+                    font-size: 0.9rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                .dynames-consent-btn:focus-visible,
+                #dynames-cookie-settings:focus-visible {
+                    outline: 3px solid #f0d6ad;
+                    outline-offset: 3px;
+                }
+                .dynames-consent-reject {
+                    color: #ffffff;
+                    background: transparent;
+                }
+                .dynames-consent-accept {
+                    color: #0b1120;
+                    background: #ffffff;
+                }
+                #dynames-cookie-settings {
+                    position: fixed;
+                    left: 0.75rem;
+                    bottom: 0.75rem;
+                    z-index: 2147483645;
+                    padding: 0.55rem 0.75rem;
+                    color: #ffffff;
+                    background: #0b1120;
+                    border: 1px solid rgba(255, 255, 255, 0.35);
+                    border-radius: 999px;
+                    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+                    font-size: 0.76rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                }
+                @media (max-width: 600px) {
+                    #dynames-consent-banner {
+                        left: 0.6rem;
+                        right: 0.6rem;
+                        bottom: 0.6rem;
+                        padding: 1rem;
+                    }
+                    .dynames-consent-actions {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                    }
+                    .dynames-consent-btn {
+                        width: 100%;
+                        min-width: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function buildConsentInterface() {
+            if (document.getElementById('dynames-consent-banner')) return;
+            injectConsentStyles();
+
+            const banner = document.createElement('section');
+            banner.id = 'dynames-consent-banner';
+            banner.setAttribute('role', 'dialog');
+            banner.setAttribute('aria-labelledby', 'dynames-consent-title');
+            banner.setAttribute('aria-describedby', 'dynames-consent-description');
+            banner.innerHTML = `
+                <h2 class="dynames-consent-title" id="dynames-consent-title">Preferenze per i dati statistici</h2>
+                <p class="dynames-consent-text" id="dynames-consent-description">
+                    Utilizziamo Google Analytics 4 solo con il tuo consenso, per conoscere in forma aggregata le pagine visitate e migliorare DYNAMES. Se rifiuti, il tag Analytics non viene caricato. Puoi cambiare scelta in qualsiasi momento. <a href="/Privacy-Policy.html#cookie-analytics">Informativa privacy e cookie</a>.
+                </p>
+                <div class="dynames-consent-actions">
+                    <button type="button" class="dynames-consent-btn dynames-consent-reject" id="dynames-consent-reject">Rifiuta</button>
+                    <button type="button" class="dynames-consent-btn dynames-consent-accept" id="dynames-consent-accept">Accetta</button>
+                </div>
+            `;
+
+            const settings = document.createElement('button');
+            settings.id = 'dynames-cookie-settings';
+            settings.type = 'button';
+            settings.textContent = 'Preferenze cookie';
+            settings.setAttribute('aria-label', 'Modifica le preferenze relative ai cookie e ai dati statistici');
+            settings.hidden = true;
+
+            document.body.appendChild(banner);
+            document.body.appendChild(settings);
+
+            document.getElementById('dynames-consent-accept').addEventListener('click', function () {
+                setConsent('accepted', false);
+            });
+            document.getElementById('dynames-consent-reject').addEventListener('click', function () {
+                setConsent('rejected', true);
+            });
+            settings.addEventListener('click', function () {
+                banner.hidden = false;
+                settings.hidden = true;
+                const rejectButton = document.getElementById('dynames-consent-reject');
+                if (rejectButton) rejectButton.focus();
+            });
+        }
+
+        function updateConsentInterface(value) {
+            const banner = document.getElementById('dynames-consent-banner');
+            const settings = document.getElementById('dynames-cookie-settings');
+            if (!banner || !settings) return;
+
+            if (value === 'accepted' || value === 'rejected') {
+                banner.hidden = true;
+                settings.hidden = false;
+            } else {
+                banner.hidden = false;
+                settings.hidden = true;
+            }
+        }
+
+        const savedConsent = readConsent();
+        if (savedConsent === 'accepted') {
+            loadAnalytics();
+        }
+
+        function initialiseConsentInterface() {
+            buildConsentInterface();
+            updateConsentInterface(savedConsent);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialiseConsentInterface, { once: true });
+        } else {
+            initialiseConsentInterface();
+        }
+
+        window.DynamesConsent = {
+            accept: function () { setConsent('accepted', false); },
+            reject: function () { setConsent('rejected', true); },
+            open: function () {
+                buildConsentInterface();
+                updateConsentInterface(null);
+            },
+            current: readConsent
+        };
+    }());
+    </script><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>DYNAMES | Il sistema produttivo italiano sotto pressione</title><meta name="description" content="Il White Paper di Domenico Soranno analizza come gli shock geopolitici ed energetici e la fragilità finanziaria delle PMI possano aumentare l’esposizione alla criminalità organizzata, con effetti sulla sicurezza economica nazionale."/><meta name="author" content="Domenico Soranno"/><meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:locale" content="it_IT"/><meta property="og:type" content="article"/><meta property="og:site_name" content="DYNAMES"/><meta property="og:title" content="Il sistema produttivo italiano sotto pressione"/><meta property="og:description" content="Il White Paper di Domenico Soranno analizza come gli shock geopolitici ed energetici e la fragilità finanziaria delle PMI possano aumentare l’esposizione alla criminalità organizzata, con effetti sulla sicurezza economica nazionale."/><meta property="og:url" content="https://www.dynames.it/pubblicazioni/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.html"/><meta property="og:image" content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione-share.jpg"/><meta property="og:image:secure_url" content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione-share.jpg"/><meta property="og:image:type" content="image/jpeg"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Copertina del White Paper DYNAMES di Domenico Soranno"/><meta property="article:published_time" content="2026-12-17"/><meta property="article:section" content="Economia e Industria · Diritto e Legittimità"/><meta property="article:author" content="Domenico Soranno"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Il sistema produttivo italiano sotto pressione"/><meta name="twitter:description" content="Il White Paper di Domenico Soranno analizza come gli shock geopolitici ed energetici e la fragilità finanziaria delle PMI possano aumentare l’esposizione alla criminalità organizzata, con effetti sulla sicurezza economica nazionale."/><meta name="twitter:image" content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione-share.jpg"/><meta name="twitter:image:alt" content="White Paper DYNAMES: Il sistema produttivo italiano sotto pressione"/><meta name="citation_title" content="Il sistema produttivo italiano sotto pressione: Vulnerabilità finanziaria delle PMI, infiltrazione della criminalità organizzata e rischi per la sicurezza economica nazionale"/><meta name="citation_author" content="Domenico Soranno"/><meta name="citation_publication_date" content="2026/12/17"/><meta name="citation_doi" content="10.5281/zenodo.25343794"/><meta name="citation_pdf_url" content="https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.pdf"/><meta name="citation_publisher" content="DYNAMES – Fondazione Boscacci ETS"/><meta name="citation_language" content="it"/><meta name="DC.title" content="Il sistema produttivo italiano sotto pressione: Vulnerabilità finanziaria delle PMI, infiltrazione della criminalità organizzata e rischi per la sicurezza economica nazionale"/><meta name="DC.creator" content="Soranno, Domenico"/><meta name="DC.date" content="2026-12-17"/><meta name="DC.type" content="White Paper"/><meta name="DC.identifier" content="https://doi.org/10.5281/zenodo.25343794"/><meta name="DC.language" content="it"/><link href="https://www.dynames.it/pubblicazioni/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.html" rel="canonical"/><link href="https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.pdf" rel="alternate" title="Documento integrale" type="application/pdf"/><link href="https://doi.org/10.5281/zenodo.25343794" rel="alternate" title="DOI Zenodo"/><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/><style>
+    :root {
+        --night-blue: #0b1120;
+        --deep-blue: #294967;
+        --slate-grey: #334155;
+        --light-grey: #f8fafc;
+        --optical-white: #ffffff;
+        --accent: #1e3a8a;
+        --text-primary: #1e293b;
+        --text-secondary: #475569;
+        --text-light: #cbd5e1;
+        --paper-bg: #fdfbf7;
+        --gold-accent: #b8935a;
+        --border: #e2e8f0;
+        --dynames-blue: #0b1c2d;
+        --dynames-grey: #ededed;
+        --dynames-electric: #27a8ff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: var(--paper-bg);
+        color: var(--text-primary);
+        line-height: 1.8;
+        font-size: 1.08rem;
+    }
+    h1, h2, h3, .brand, .button, .small-label, .cover-kicker, .cover-series {
+        font-family: 'Montserrat', sans-serif;
+    }
+    .serif-heading { font-family: 'Playfair Display', serif; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    .article-container { max-width: 920px; margin: 0 auto; padding: 0 2rem; }
+
+    header {
+        background: var(--optical-white);
+        border-bottom: 2px solid var(--night-blue);
+        padding: 1rem 0;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+    }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+    .brand a { text-decoration: none; }
+    .brand .brand-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--night-blue);
+        font-size: 1.8rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+    .brand-logo { width: auto; height: 40px; }
+    .brand p {
+        margin-top: 2px;
+        color: var(--slate-grey);
+        font-size: .65rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .desktop-nav { display: flex; align-items: center; gap: 2rem; }
+    .desktop-nav a {
+        color: var(--night-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: color .25s;
+    }
+    .desktop-nav a:hover, .desktop-nav a.active { color: var(--gold-accent); }
+    .back-nav { padding: 2rem 0; }
+    .back-nav a {
+        color: var(--slate-grey);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-decoration: none;
+        text-transform: uppercase;
+    }
+    .back-nav a:hover { color: var(--gold-accent); }
+
+    .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(270px, .75fr);
+        align-items: center;
+        gap: 4rem;
+        margin-bottom: 4rem;
+    }
+    .article-category {
+        display: block;
+        margin-bottom: 1.2rem;
+        color: var(--gold-accent);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .article-title {
+        margin-bottom: 1.5rem;
+        color: var(--night-blue);
+        font-size: clamp(2.45rem, 5.5vw, 4.2rem);
+        line-height: 1.04;
+    }
+    .article-subtitle {
+        margin-bottom: 2rem;
+        color: var(--slate-grey);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.28rem;
+        font-style: italic;
+        line-height: 1.5;
+    }
+    .article-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem 1.2rem;
+        padding: 1rem 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        color: var(--slate-grey);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .8rem;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .meta-author { color: var(--night-blue); font-weight: 700; }
+
+    .cover-card {
+        min-height: 468px;
+        padding: .65rem;
+        border: 1px solid #d8dde3;
+        background: var(--dynames-grey);
+        box-shadow: 0 24px 44px rgba(11, 28, 45, .2);
+        transform: rotate(.6deg);
+    }
+    .publication-cover {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
+        min-height: 445px;
+        height: 100%;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at 76% 31%, rgba(39, 168, 255, .12), transparent 31%),
+            linear-gradient(145deg, #102946 0%, var(--dynames-blue) 58%, #071321 100%);
+        color: white;
+    }
+    .publication-cover::before {
+        content: "";
+        position: absolute;
+        z-index: 0;
+        right: -12%;
+        bottom: -16%;
+        left: -12%;
+        height: 47%;
+        background: var(--dynames-grey);
+        transform: rotate(-8deg);
+    }
+    .publication-cover::after {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        right: -56px;
+        bottom: 12px;
+        width: 155px;
+        height: 155px;
+        border: 1px solid rgba(39, 168, 255, .28);
+        border-radius: 50%;
+    }
+    .cover-brand {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding: 1.25rem 1.35rem 0;
+    }
+    .cover-brand-mark {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        filter: grayscale(1) brightness(0) invert(1);
+    }
+    .cover-brand-copy { display: flex; flex-direction: column; line-height: 1.1; }
+    .cover-brand-copy strong {
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: .15em;
+    }
+    .cover-brand-copy span {
+        margin-top: .3rem;
+        color: #c6d1dc;
+        font-family: 'Montserrat', sans-serif;
+        font-size: .46rem;
+        letter-spacing: .08em;
+    }
+    .cover-copy {
+        position: relative;
+        z-index: 3;
+        width: 89%;
+        margin: 2.5rem 1.7rem 7.4rem;
+    }
+    .cover-series {
+        margin-bottom: .65rem;
+        color: #8fd3ff;
+        font-size: .62rem;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+    }
+    .cover-kicker {
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: .34rem .65rem;
+        border: 1px solid rgba(255,255,255,.35);
+        color: white;
+        font-size: .58rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .cover-title {
+        max-width: 300px;
+        color: white;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 600;
+        line-height: 1.08;
+    }
+    .cover-network {
+        position: absolute;
+        z-index: 2;
+        top: 85px;
+        right: -48px;
+        width: 270px;
+        height: 270px;
+        opacity: .34;
+        fill: var(--dynames-electric);
+        stroke: var(--dynames-electric);
+        stroke-width: 1.15;
+    }
+    .cover-footer {
+        position: absolute;
+        z-index: 3;
+        right: 1.35rem;
+        bottom: 1.15rem;
+        left: 1.35rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        color: var(--dynames-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .68rem;
+        font-weight: 700;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+    }
+    .cover-year { color: #507493; font-size: .62rem; }
+
+    .article-body { padding-bottom: 5rem; }
+    .download-box, .contents-panel, .author-card {
+        display: grid;
+        gap: 2rem;
+        margin-bottom: 3rem;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        background: var(--optical-white);
+    }
+    .download-box { grid-template-columns: minmax(0, 1fr) 384px; align-items: center; }
+    .download-box h2, .contents-panel h2 { margin: .2rem 0 .65rem; color: var(--night-blue); font-size: 1.9rem; }
+    .download-box p { color: var(--text-secondary); }
+    .download-action { display: flex; flex-direction: column; gap: 1rem; }
+    .download-cover {
+        display: block;
+        width: 100%;
+        max-width: 384px;
+        height: auto;
+        margin: 0 auto;
+        border: 1px solid #d8e4ec;
+        box-shadow: 0 10px 24px rgba(11, 28, 45, .16);
+    }
+    .download-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
+        margin-top: 1.35rem;
+        padding-top: 1.15rem;
+        border-top: 1px solid var(--border);
+    }
+    .download-meta div { min-width: 150px; }
+    .download-meta strong, .download-meta a {
+        display: block;
+        margin-top: .25rem;
+        color: var(--night-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .88rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .download-meta a:hover { color: var(--accent); text-decoration: underline; }
+    .small-label {
+        color: var(--gold-accent);
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+    .button {
+        display: inline-block;
+        padding: .95rem 1.35rem;
+        background: var(--night-blue);
+        color: white;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-align: center;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: background .2s, transform .2s;
+    }
+    .button:hover { background: var(--accent); transform: translateY(-2px); }
+    .contents-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .7rem 2rem;
+        margin: .7rem 0 0 1.3rem;
+    }
+    .contents-list a { color: var(--accent); text-decoration: none; }
+    .contents-list a:hover { text-decoration: underline; }
+    .paper-section { margin: 4rem 0; }
+    .paper-section h2 { margin: .35rem 0 1.35rem; color: var(--night-blue); font-size: 2.35rem; line-height: 1.15; }
+    .paper-section p { margin-bottom: 1.15rem; text-align: justify; }
+    .abstract-section {
+        padding: 2rem;
+        border-left: 4px solid var(--gold-accent);
+        background: var(--optical-white);
+    }
+    .pull-quote {
+        margin: 4rem 0;
+        padding-left: 2rem;
+        border-left: 3px solid var(--dynames-electric);
+        color: var(--deep-blue);
+        font-family: 'Playfair Display', serif;
+        font-size: 1.55rem;
+        font-style: italic;
+        line-height: 1.45;
+    }
+    .paper-figure {
+        margin: 2.2rem 0;
+        padding: 1rem;
+        border: 1px solid #d8e4ec;
+        background: var(--optical-white);
+        box-shadow: 0 12px 28px rgba(11, 28, 45, .08);
+    }
+    .paper-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 auto;
+    }
+    .paper-figure--portrait img { max-width: 620px; }
+    .paper-figure figcaption {
+        margin-top: .9rem;
+        color: var(--text-secondary);
+        font-size: .86rem;
+        line-height: 1.55;
+    }
+    .paper-figure figcaption strong {
+        display: block;
+        margin-bottom: .15rem;
+        color: var(--night-blue);
+    }
+    .paper-figure a, .references a { color: var(--accent); word-break: break-word; }
+    .bibliography { padding-top: 1rem; border-top: 1px solid var(--border); }
+    .references { margin-left: 1.4rem; }
+    .references li { margin-bottom: 1rem; padding-left: .35rem; }
+    .author-card { grid-template-columns: 150px minmax(0, 1fr); align-items: start; margin-top: 4rem; }
+    .author-card img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        filter: grayscale(.1);
+    }
+    .author-card h2 { margin: .15rem 0 .2rem; color: var(--night-blue); font-size: 2rem; }
+    .author-role {
+        margin-bottom: .75rem;
+        color: var(--gold-accent);
+        font-family: 'Montserrat', sans-serif;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .author-card p { color: var(--text-secondary); line-height: 1.65; }
+    .author-card a { color: var(--accent); }
+    footer { padding: 3rem 0; background: var(--night-blue); color: var(--text-light); text-align: center; }
+    footer h3 { margin-bottom: .6rem; color: white; letter-spacing: .12em; }
+    footer p { font-size: .82rem; }
+
+    @media (max-width: 980px) {
+        .desktop-nav { display: none; }
+        .hero { grid-template-columns: 1fr; gap: 2.5rem; }
+        .cover-card { width: min(390px, 100%); margin: 0 auto; }
+    }
+    @media (max-width: 660px) {
+        body { font-size: 1rem; }
+        .container, .article-container { padding-right: 1.25rem; padding-left: 1.25rem; }
+        .article-title { font-size: 2.45rem; }
+        .download-box, .contents-list, .author-card { grid-template-columns: 1fr; }
+        .download-box, .contents-panel, .author-card, .abstract-section { padding: 1.45rem; }
+        .button { width: 100%; }
+        .paper-section p { text-align: left; }
+        .paper-section h2 { font-size: 2rem; }
+        .author-card img { width: 120px; height: 120px; }
+    }
+
+    .hero--publication { display: block; }
+    .section-summaries { display: grid; gap: 0; margin-top: 1rem; }
+    .section-summary {
+        display: grid;
+        grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr);
+        gap: 1.5rem;
+        padding: 1.25rem 0;
+        border-top: 1px solid var(--border);
+    }
+    .section-summary:first-child { border-top: 0; }
+    .section-summary h3 {
+        color: var(--night-blue);
+        font-size: 1rem;
+        line-height: 1.35;
+    }
+    .section-summary p {
+        color: var(--text-secondary);
+        font-size: .98rem;
+        line-height: 1.55;
+    }
+    @media (max-width: 760px) {
+        .section-summary { grid-template-columns: 1fr; gap: .45rem; }
+    }
+    @media (max-width: 460px) {
+        .download-meta { display: grid; grid-template-columns: 1fr; gap: .85rem; }
+    }
+
+    .extended-abstract-intro {
+        margin: 3.5rem 0 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .extended-abstract-intro p,
+    .extended-paper-section p { margin-bottom: 1.15rem; text-align: justify; }
+    .extended-paper-section { margin: 3.3rem 0; }
+    .extended-paper-section h2 {
+        margin: .35rem 0 1.25rem;
+        color: var(--night-blue);
+        font-family: 'Playfair Display', serif;
+        font-size: 2.15rem;
+        line-height: 1.18;
+    }
+    .extended-paper-section h3 {
+        margin: 1.7rem 0 .75rem;
+        color: var(--deep-blue);
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1.05rem;
+        line-height: 1.4;
+    }
+    .contents-links { margin: .8rem 0 0 1.35rem; }
+    .contents-links li { margin-bottom: .55rem; padding-left: .2rem; }
+    .contents-links a { color: var(--accent); text-decoration: none; }
+    .contents-links a:hover { text-decoration: underline; }
+    .citation-box {
+        margin: 4rem 0;
+        padding: 2rem;
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--gold-accent);
+        background: var(--optical-white);
+    }
+    .citation-box h2 { margin: .25rem 0 1rem; color: var(--night-blue); font-size: 1.8rem; }
+    .citation-text {
+        padding: 1rem 1.1rem;
+        background: var(--light-grey);
+        border-left: 3px solid var(--dynames-electric);
+        color: var(--text-primary);
+        font-size: .96rem;
+        line-height: 1.65;
+    }
+    .citation-links { display: flex; flex-wrap: wrap; gap: .7rem 1.25rem; margin-top: 1rem; }
+    .citation-links a { color: var(--accent); font-weight: 700; text-decoration: none; }
+    .citation-links a:hover { text-decoration: underline; }
+    .license-note { margin-top: 1rem; color: var(--text-secondary); font-size: .9rem; }
+
+</style><style>.hero--publication{display:block} .publication-intro{max-width:850px} .publication-intro .article-title{font-size:clamp(2rem,4.5vw,3.55rem);line-height:1.13} .publication-subheading{font-family:"Playfair Display",serif;font-size:1.28rem;font-style:italic;line-height:1.55;color:#334155;margin:0 0 1.8rem} .download-action img{aspect-ratio:595 / 842;object-fit:contain} .paper-section p{margin-bottom:1.15rem} .citation-text{word-break:break-word} @media(max-width:660px){.publication-intro .article-title{font-size:2rem}}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": ["ScholarlyArticle", "Report"], "headline": "Il sistema produttivo italiano sotto pressione", "alternativeHeadline": "Vulnerabilità finanziaria delle PMI, infiltrazione della criminalità organizzata e rischi per la sicurezza economica nazionale", "description": "Il sistema produttivo italiano è esposto a una combinazione di rischi geopolitici, energetici e finanziari che, in presenza di shock internazionali prolungati, potrebbe compromettere non soltanto la competitività delle imprese, ma anche la loro autonomia economica e finanziaria. La vulnerabilità riguarda soprattutto le piccole e medie imprese, caratterizzate frequentemente da una limitata patrimonializzazione, da una forte dipendenza dal credito bancario e da una ridotta capacità di assorbire aumenti persistenti dei costi operativi. La contrazione dei margini, il deterioramento dei flussi di cassa e il peggioramento del merito creditizio possono infatti restringere l'accesso al credito legale, creando condizioni favorevoli all'ingresso di capitali di provenienza illecita nell'economia regolare. Il collegamento tra fragilità finanziaria e infiltrazione criminale trova un riscontro empirico nello studio UIF della Banca d'Italia Un prestito che non puoi rifiutare: razionamento del credito e infiltrazione della criminalità organizzata (ottobre 2025). La ricerca documenta una relazione significativa tra restrizione del credito e maggiore probabilità di infiltrazione criminale nelle imprese [1]. Il presente lavoro sviluppa una prospettiva integrata: gli shock geopolitici ed energetici possono rappresentare un fattore di pressione sulle PMI, mentre la perdita di autonomia finanziaria può trasformarsi in una vulnerabilità per la legalità economica, la concorrenza e la sicurezza nazionale. La protezione della solidità finanziaria delle imprese assume pertanto una rilevanza che supera la tradizionale dimensione della politica industriale e diventa parte integrante della prevenzione dell'infiltrazione criminale.", "author": {"@type": "Person", "name": "Domenico Soranno"}, "publisher": {"@type": "Organization", "name": "DYNAMES – Fondazione Boscacci ETS", "url": "https://www.dynames.it/"}, "datePublished": "2026-12-17", "inLanguage": "it", "articleSection": ["Economia e Industria", "Diritto e Legittimità"], "genre": "White Paper", "version": "1.0", "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25343794"}, "image": "https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione-share.jpg", "url": "https://www.dynames.it/pubblicazioni/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.html", "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": "https://www.dynames.it/pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.pdf"}}</script><style>.download-action img{aspect-ratio:auto;height:auto;object-fit:contain} .abstract-section p[lang="it"]{hyphens:auto}</style><style>.author-card{grid-template-columns:1fr}.abstract-section p[lang="it"]{hyphens:auto}.risk-chain{margin:1rem 0 1.1rem 1.4rem;color:var(--text-secondary)}.risk-chain li{margin:.5rem 0;padding-left:.2rem}.download-meta a{overflow-wrap:anywhere}.paper-section,.extended-paper-section{scroll-margin-top:6rem}</style></head><body><header><div class="container header-inner"><div class="brand"><a href="../index.html"><div class="brand-heading"><img alt="Logo DYNAMES" class="brand-logo" src="../assets/logo%20DYNAMES%20positivo%20-%20quadrato.png"/>DYNAMES</div><p>Governance di Forze e Sistemi</p></a></div><nav class="desktop-nav"><a href="../index.html">HOME</a><a href="../hub.html">ANALISI &amp; ARTICOLI</a><a class="active" href="../pubblicazioni.html">PUBBLICAZIONI</a><a href="../eventi.html">EVENTI</a><a href="../chi-siamo.html">CHI SIAMO</a><a href="../temi-e-collaborazioni.html">TEMI E COLLABORAZIONI</a></nav></div></header><div class="container back-nav"><a href="../pubblicazioni.html">← Torna alle Pubblicazioni</a></div><main><article class="article-container">
+<section class="hero hero--publication"><div class="publication-intro"><span class="article-category">Economia e Industria · Diritto e Legittimità · White Paper</span><h1 class="serif-heading article-title" lang="it">Il sistema produttivo italiano sotto pressione</h1><p class="publication-subheading" lang="it">Vulnerabilità finanziaria delle PMI, infiltrazione della criminalità organizzata e rischi per la sicurezza economica nazionale</p><div class="article-meta"><span class="meta-author">Autore · Domenico Soranno</span><span>White Paper · Versione 1.0 · ITA</span><time datetime="2026-12-17">17 dicembre 2026</time></div></div></section>
+<div class="article-body">
+<section class="download-box"><div><span class="small-label">DYNAMES Paper &amp; Dossier</span><h2 class="serif-heading">Scarica il White Paper</h2><p>Il testo integrale in lingua italiana (10 pagine), con riferimenti bibliografici, modello di trasmissione del rischio e nota metodologica, è disponibile in PDF.</p><div class="download-meta"><div><span class="small-label">Autore</span><strong>Domenico Soranno</strong></div><div><span class="small-label">DOI</span><a href="https://doi.org/10.5281/zenodo.25343794" rel="noopener noreferrer" target="_blank">10.5281/zenodo.25343794</a></div><div><span class="small-label">Area tematica</span><strong>Economia e Industria · Diritto e Legittimità</strong></div></div></div><div class="download-action"><img alt="Copertina originale del White Paper di Domenico Soranno" class="download-cover" height="1510" loading="eager" src="Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione-copertina.jpg" width="1069"/><a class="button" download="" href="Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.pdf">Scarica il PDF integrale</a></div></section>
+<section class="paper-section abstract-section" id="sintesi"><span class="small-label">Executive summary · testo originale in italiano</span><h2 class="serif-heading">Fragilità finanziaria e sicurezza economica nazionale</h2><p lang="it">Il sistema produttivo italiano è esposto a una combinazione di rischi geopolitici, energetici e finanziari che, in presenza di shock internazionali prolungati, potrebbe compromettere non soltanto la competitività delle imprese, ma anche la loro autonomia economica e finanziaria. La vulnerabilità riguarda soprattutto le piccole e medie imprese, caratterizzate frequentemente da una limitata patrimonializzazione, da una forte dipendenza dal credito bancario e da una ridotta capacità di assorbire aumenti persistenti dei costi operativi. La contrazione dei margini, il deterioramento dei flussi di cassa e il peggioramento del merito creditizio possono infatti restringere l&#x27;accesso al credito legale, creando condizioni favorevoli all&#x27;ingresso di capitali di provenienza illecita nell&#x27;economia regolare. Il collegamento tra fragilità finanziaria e infiltrazione criminale trova un riscontro empirico nello studio UIF della Banca d&#x27;Italia Un prestito che non puoi rifiutare: razionamento del credito e infiltrazione della criminalità organizzata (ottobre 2025). La ricerca documenta una relazione significativa tra restrizione del credito e maggiore probabilità di infiltrazione criminale nelle imprese [1]. Il presente lavoro sviluppa una prospettiva integrata: gli shock geopolitici ed energetici possono rappresentare un fattore di pressione sulle PMI, mentre la perdita di autonomia finanziaria può trasformarsi in una vulnerabilità per la legalità economica, la concorrenza e la sicurezza nazionale. La protezione della solidità finanziaria delle imprese assume pertanto una rilevanza che supera la tradizionale dimensione della politica industriale e diventa parte integrante della prevenzione dell&#x27;infiltrazione criminale.</p></section>
+<section aria-labelledby="indice-title" class="contents-panel"><span class="small-label">Dentro il White Paper</span><h2 class="serif-heading" id="indice-title">Il documento in sintesi</h2><ol class="contents-links"><li><a href="#instabilita">Dall’instabilità internazionale alla vulnerabilità del sistema produttivo italiano</a></li><li><a href="#pmi">Il deterioramento finanziario delle PMI come fattore di esposizione alla criminalità organizzata</a></li><li><a href="#uif">Le evidenze della UIF e la dimensione territoriale del fenomeno</a></li><li><a href="#comparti">Le modalità di infiltrazione e i comparti produttivi maggiormente esposti</a></li><li><a href="#concorrenza">La distorsione della concorrenza e gli effetti sulla sicurezza economica nazionale</a></li><li><a href="#modello">La vulnerabilità finanziaria delle PMI come variabile di rischio per la sicurezza economica nazionale</a></li><li><a href="#interventi">Le direttrici di intervento: proteggere l’autonomia finanziaria delle imprese</a></li><li><a href="#conclusioni">La protezione delle PMI come componente della sicurezza nazionale</a></li><li><a href="#metodologia">Evidenze, limiti e cautele interpretative</a></li></ol></section>
+<div class="extended-abstract-intro"><span class="small-label">Guida alla lettura</span><h2 class="serif-heading">Dagli shock internazionali alla tutela dell’autonomia delle imprese</h2><p>La guida alla lettura sintetizza i capitoli del White Paper. Per l’argomentazione completa, le fonti e le precisazioni dell’autore si rinvia al PDF integrale.</p></div>
+<section class="extended-paper-section" id="instabilita"><span class="small-label">1 · Contesto internazionale</span><h2>Dall’instabilità internazionale alla vulnerabilità del sistema produttivo italiano</h2><p>Il White Paper esamina come conflitti, tensioni commerciali e vulnerabilità degli approvvigionamenti energetici possano comprimere i margini, aumentare il fabbisogno di capitale circolante e ridurre la capacità di investimento delle imprese. Le PMI con liquidità limitata e maggiore indebitamento risultano particolarmente esposte agli shock persistenti.</p></section>
+<section class="extended-paper-section" id="pmi"><span class="small-label">2 · Vulnerabilità finanziaria</span><h2>Il deterioramento finanziario delle PMI come fattore di esposizione alla criminalità organizzata</h2><p>Il lavoro richiama lo studio UIF sul razionamento del credito e l’infiltrazione criminale: a seguito di un declassamento verso il rischio di insolvenza, la ricerca rileva una riduzione del credito disponibile superiore al 30% nei cinque anni successivi e un incremento del 5% della probabilità di infiltrazione, fino al 10% nel comparto immobiliare. Si tratta di evidenze statistiche, non di un automatismo: la fragilità finanziaria da sola non indica una presenza criminale.</p></section>
+<section class="extended-paper-section" id="uif"><span class="small-label">3 · Evidenze finanziarie</span><h2>Le evidenze della UIF e la dimensione territoriale del fenomeno</h2><p>L’autore esamina la crescita delle segnalazioni di operazioni sospette ricevute dalla UIF e le implicazioni per il monitoraggio nelle diverse aree del Paese, comprese quelle del Centro-Nord. Le segnalazioni sono indicatori dell’attività di prevenzione e non costituiscono una misura diretta dei reati accertati o dell’infiltrazione criminale.</p></section>
+<section class="extended-paper-section" id="comparti"><span class="small-label">4 · Modalità e comparti</span><h2>Le modalità di infiltrazione e i comparti produttivi maggiormente esposti</h2><p>Le risultanze investigative richiamate illustrano il ricorso a finanziamenti illeciti, acquisizioni opache e circuiti finanziari clandestini. Il paper considera edilizia e immobiliare, logistica, agroalimentare, rifiuti, commercio, ristorazione, energia e manifattura, precisando che la vulnerabilità dipende dalle specifiche condizioni economiche e non permette generalizzazioni per settore o nazionalità.</p></section>
+<section class="extended-paper-section" id="concorrenza"><span class="small-label">5 · Sicurezza economica</span><h2>La distorsione della concorrenza e gli effetti sulla sicurezza economica nazionale</h2><p>La disponibilità di capitali illeciti può alterare gli equilibri concorrenziali, compromettere l’autonomia imprenditoriale e produrre ricadute su occupazione, investimenti e filiere. L’analisi colloca quindi la tutela delle imprese regolari nella più ampia prospettiva della resilienza economica e degli interessi nazionali.</p></section>
+<section class="extended-paper-section" id="modello"><span class="small-label">6 · Modello interpretativo</span><h2>La vulnerabilità finanziaria delle PMI come variabile di rischio per la sicurezza economica nazionale</h2><p>Il contributo propone un modello in cinque passaggi che collega gli shock esterni alla perdita di autonomia delle imprese. È una chiave interpretativa per il monitoraggio preventivo, non una relazione causale integralmente dimostrata né uno strumento predittivo validato.</p><ol class="risk-chain"><li>Shock geopolitico ed energetico</li><li>Deterioramento economico delle PMI</li><li>Restrizione del credito legale</li><li>Maggiore esposizione alla penetrazione criminale</li><li>Distorsione della concorrenza e perdita di autonomia economica</li></ol></section>
+<section class="extended-paper-section" id="interventi"><span class="small-label">7 · Indicazioni di policy</span><h2>Le direttrici di intervento: proteggere l’autonomia finanziaria delle imprese</h2><p>Le proposte riguardano il sostegno all’accesso al credito, la prevenzione dell’usura, la continuità aziendale, la trasparenza societaria, la tutela delle filiere e il monitoraggio integrato degli indicatori economico-finanziari. Tali indicatori possono orientare approfondimenti da parte delle autorità competenti, senza automatismi discriminatori.</p></section>
+<section class="extended-paper-section" id="conclusioni"><span class="small-label">8 · Conclusioni</span><h2>La protezione delle PMI come componente della sicurezza nazionale</h2><p>L’autore identifica nella solidità finanziaria delle PMI una variabile della sicurezza economica: il mantenimento dell’autonomia patrimoniale e dell’accesso al credito legale può concorrere alla prevenzione dell’infiltrazione criminale. Il rischio descritto è uno scenario possibile, non una previsione quantitativa per il 2026-2027.</p></section>
+<section class="extended-paper-section" id="metodologia"><span class="small-label">Nota metodologica</span><h2>Evidenze, limiti e cautele interpretative</h2><p>Il documento distingue dati macroeconomici, evidenze finanziarie, elaborazioni statistiche, risultanze investigative e accertamenti giudiziari definitivi. Il modello non stima la probabilità di infiltrazione delle singole imprese e le segnalazioni UIF non equivalgono a reati accertati.</p></section>
+<section aria-labelledby="citation-title" class="citation-box"><span class="small-label">Citazione e identificazione</span><h2 class="serif-heading" id="citation-title">Come citare il White Paper</h2><p class="citation-text">Soranno, D. (2026). <em>Il sistema produttivo italiano sotto pressione: Vulnerabilità finanziaria delle PMI, infiltrazione della criminalità organizzata e rischi per la sicurezza economica nazionale</em>. DYNAMES – Fondazione Boscacci ETS. White Paper, versione 1.0. DOI: 10.5281/zenodo.25343794.</p><div class="citation-links"><a href="https://doi.org/10.5281/zenodo.25343794" rel="noopener noreferrer" target="_blank">DOI permanente</a><a href="Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.pdf">Documento integrale PDF</a></div></section>
+<section aria-labelledby="autore-title" class="author-card"><div><span class="small-label">Autore</span><h2 class="serif-heading" id="autore-title">Domenico Soranno</h2><p class="author-role">Autore DYNAMES · Sicurezza e geopolitica</p><p>Autore di contributi per DYNAMES dedicati alla sicurezza, alla geopolitica e alle dinamiche dei conflitti.</p></div></section>
+</div></article></main><footer><div class="container"><h3>DYNAMES</h3><p>Iscrizione Registro degli Operatori di Comunicazione e Postali n° 44335 a favore di FONDAZIONE BOSCACCI ETS</p><p>© 2026 DYNAMES. Tutti i diritti riservati.</p></div></footer></body></html>
