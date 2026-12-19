@@ -1247,6 +1247,7 @@
             }
         }
     </style>
+<style>.pub-topic-filter{margin:1.5rem 0 2rem;display:flex;align-items:center;gap:.7rem 1rem;flex-wrap:wrap}.pub-topic-filter label{font-weight:700}.pub-topic-filter select{min-width:0;max-width:100%;padding:.55rem .8rem;border:1px solid #cdd4db;border-radius:.35rem;background:#fff;color:#24354a;font:inherit}.pub-topic-filter a{font-size:.88rem;text-decoration:underline;color:inherit}.paper-card-theme{display:block;color:var(--gold-accent,#927a45);font-weight:700;font-size:.75rem;line-height:1.4;margin-top:.25rem;overflow-wrap:anywhere}.publications-content [hidden]{display:none!important}</style>
 </head>
 <body>
 <header>
@@ -1282,14 +1283,15 @@
 <p>DYNAMES raccoglie in questa sezione le pubblicazioni, i report, i dossier e i materiali di approfondimento prodotti nell’ambito delle proprie attività di analisi, ricerca e confronto pubblico.</p>
 <p>La pagina è concepita come archivio progressivo: ai materiali già disponibili si affiancheranno nel tempo nuove uscite editoriali, report di evento, Working Paper, Policy Paper, White Paper e Dossier, insieme alle pubblicazioni dei Membri DYNAMES ospitate su altre piattaforme o realizzate in forma indipendente.</p>
 </div>
+<div class="pub-topic-filter"><label for="topicSelect">Area tematica</label><select id="topicSelect"><option value="all">Tutte le aree</option><optgroup label="Layer militare"><option value="1">1. Difesa e Sicurezza</option></optgroup><optgroup label="Layer civile"><option value="2">2. Governance e Policy</option><option value="3">3. Risorse ed Energia</option><option value="4">4. Finanza ed Economia</option><option value="5">5. Infrastrutture Strategiche, Tecnologia e Sistemi Complessi</option><option value="6">6. Salute e Welfare</option></optgroup><optgroup label="Layer sociale"><option value="7">7. Diritto e Legittimità</option><option value="8">8. Politica e Società</option><option value="9">9. Informazione, Media e Dominio Cognitivo</option><option value="10">10. Educazione, Formazione e Specializzazione</option></optgroup></select><a href="temi-e-collaborazioni.html">Forze, Sistemi e Resilienza</a></div>
 <h3 class="publication-section-title">
             Pubblicazione in evidenza
         </h3>
 <div class="publications-structured">
-<a aria-label="Apri la pubblicazione Cultura della Difesa" class="publication-row publication-link-card" href="pubblicazioni/2026-report.html">
+<a aria-label="Apri la pubblicazione Cultura della Difesa" class="publication-row publication-link-card" href="pubblicazioni/2026-report.html" data-theme="1|10" data-theme-primary="1" data-layer="militare" data-category="Difesa e Sicurezza|Educazione, Formazione e Specializzazione" data-research-report="true">
 <div class="publication-text">
 <h3 class="serif-heading">Report “Cultura della Difesa”</h3>
-<span class="publication-meta">Report di progetto · 2026 · DYNAMES, LUISS - Scuola di Giornalismo, Form&amp;ATP</span>
+<span class="publication-meta">Report di progetto · 2026 · DYNAMES, LUISS - Scuola di Giornalismo, Form&amp;ATP</span><span class="paper-card-theme">Difesa e Sicurezza · Educazione, Formazione e Specializzazione</span>
 <p>Il report raccoglie e valorizza il percorso avviato con il progetto <strong>Cultura della Difesa</strong>, dedicato al rapporto tra sicurezza, comunicazione strategica, formazione, resilienza nazionale e consapevolezza collettiva.</p>
 <p>Il documento si inserisce in una piattaforma più ampia di analisi e relazione tra istituzioni, accademia, mondo della comunicazione, imprese e società civile.</p>
 <div class="publication-actions"><span class="btn">Apri la pubblicazione</span></div>
@@ -1313,14 +1315,14 @@
 <button aria-pressed="false" class="paper-filter" data-filter="dossier" type="button">Dossier</button>
 </div>
 <div aria-live="polite" class="papers-grid" id="papers-grid">
-<article class="paper-card paper-card--cover-image" data-type="white-paper">
+<article class="paper-card paper-card--cover-image" data-type="white-paper" data-theme="4|7" data-theme-primary="4" data-layer="civile" data-category="Finanza ed Economia|Diritto e Legittimità"> 
 <a aria-label="Apri il White Paper: Il sistema produttivo italiano sotto pressione" class="paper-card-link" href="pubblicazioni/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.html">
 <div class="paper-card-cover">
 <img alt="Copertina del White Paper Il sistema produttivo italiano sotto pressione" decoding="async" loading="lazy" src="pubblicazioni/Archivio/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione-copertina.jpg"/>
 <span class="paper-type-badge">White Paper</span>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Dicembre 2026 · Economia e Industria · Diritto e Legittimità</span>
+<span class="paper-card-meta">White Paper · Dicembre 2026</span><span class="paper-card-theme">Finanza ed Economia · Diritto e Legittimità</span>
 <h4 class="paper-card-title">Il sistema produttivo italiano sotto pressione</h4>
 <p class="paper-card-author">A cura di Domenico Soranno</p>
 <p class="paper-card-abstract">Il White Paper di Domenico Soranno analizza come gli shock geopolitici ed energetici e la fragilità finanziaria delle PMI possano aumentare l’esposizione alla criminalità organizzata, con effetti sulla sicurezza economica nazionale.</p>
@@ -1329,14 +1331,14 @@
 </a>
 </article>
 
-<article class="paper-card paper-card--cover-image" data-type="white-paper">
+<article class="paper-card paper-card--cover-image" data-type="white-paper" data-theme="9|8" data-theme-primary="9" data-layer="sociale" data-category="Informazione, Media e Dominio Cognitivo|Politica e Società"> 
 <a aria-label="Apri il White Paper: Minaccia cognitiva e comunità locali" class="paper-card-link" href="pubblicazioni/2026.12.08-Minaccia-cognitiva-e-comunita-locali.html">
 <div class="paper-card-cover">
 <img alt="Copertina del White Paper Minaccia cognitiva e comunità locali" decoding="async" loading="lazy" src="pubblicazioni/Archivio/2026.12.08-Minaccia-cognitiva-e-comunita-locali-copertina.jpg"/>
 <span class="paper-type-badge">White Paper</span>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Dicembre 2026 · Informazione e Dominio Cognitivo</span>
+<span class="paper-card-meta">White Paper · Dicembre 2026</span><span class="paper-card-theme">Informazione, Media e Dominio Cognitivo · Politica e Società</span>
 <h4 class="paper-card-title">Minaccia cognitiva e comunità locali</h4>
 <p class="paper-card-author">A cura di Guglielmo Pulcini</p>
 <p class="paper-card-abstract">Il White Paper di Guglielmo Pulcini analizza le vulnerabilità cognitive delle comunità locali, il disordine informativo e la resilienza democratica, con attenzione al rigore dell’attribuzione e alla tutela del dissenso legittimo.</p>
@@ -1345,14 +1347,14 @@
 </a>
 </article>
 
-<article class="paper-card paper-card--cover-image" data-type="white-paper">
+<article class="paper-card paper-card--cover-image" data-type="white-paper" data-theme="7|2" data-theme-primary="7" data-layer="sociale" data-category="Diritto e Legittimità|Governance e Policy"> 
 <a aria-label="Apri il White Paper: Procedural Saturation as Low-Intensity Lawfare" class="paper-card-link" href="pubblicazioni/2026.12.08-Procedural-Saturation-Lawfare.html">
 <div class="paper-card-cover">
 <img alt="Copertina del White Paper Procedural Saturation as Low-Intensity Lawfare" decoding="async" loading="lazy" src="pubblicazioni/Archivio/2026.12.08-Procedural-Saturation-Lawfare-copertina.jpg"/>
 <span class="paper-type-badge">White Paper</span>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Dicembre 2026 · Diritto e Legittimità</span>
+<span class="paper-card-meta">White Paper · Dicembre 2026</span><span class="paper-card-theme">Diritto e Legittimità · Governance e Policy</span>
 <h4 class="paper-card-title">Procedural Saturation as Low-Intensity Lawfare</h4>
 <p class="paper-card-author">A cura di Guglielmo Pulcini</p>
 <p class="paper-card-abstract">Il White Paper di Guglielmo Pulcini propone il Procedural Saturation Lawfare (PSL) come quadro analitico per studiare la saturazione delle capacità istituzionali mediante l’uso strumentale di diritti procedurali legittimi.</p>
@@ -1361,14 +1363,14 @@
 </a>
 </article>
 
-<article class="paper-card paper-card--cover-image" data-type="white-paper">
+<article class="paper-card paper-card--cover-image" data-type="white-paper" data-theme="7|1" data-theme-primary="7" data-layer="sociale" data-category="Diritto e Legittimità|Difesa e Sicurezza"> 
 <a aria-label="Apri il White Paper: Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra" class="paper-card-link" href="pubblicazioni/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra.html">
 <div class="paper-card-cover">
 <img alt="Copertina del White Paper Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra" decoding="async" loading="lazy" src="pubblicazioni/Archivio/2026.11.27-Mandato-parlamentare-regole-ingaggio-sotto-soglia-guerra-copertina.jpg"/>
 <span class="paper-type-badge">White Paper</span>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Novembre 2026 · Diritto e Legittimità</span>
+<span class="paper-card-meta">White Paper · Novembre 2026</span><span class="paper-card-theme">Diritto e Legittimità · Difesa e Sicurezza</span>
 <h4 class="paper-card-title">Mandato parlamentare e regole d’ingaggio sotto la soglia della guerra</h4>
 <p class="paper-card-author">A cura di Riccardo Giani</p>
 <p class="paper-card-abstract">Un confronto tra il modello tedesco e la legge italiana sulle missioni internazionali: ruolo del Parlamento, regole d’ingaggio e responsabilità politica nelle crisi sotto la soglia della guerra.</p>
@@ -1377,14 +1379,14 @@
 </a>
 </article>
 
-<article class="paper-card paper-card--cover-image" data-type="white-paper">
+<article class="paper-card paper-card--cover-image" data-type="white-paper" data-theme="1|10" data-theme-primary="1" data-layer="militare" data-category="Difesa e Sicurezza|Educazione, Formazione e Specializzazione"> 
 <a aria-label="Apri il White Paper: La Riserva, patrimonio strategico della resilienza" class="paper-card-link" href="pubblicazioni/2026.09.12-riserva-patrimonio-strategico.html">
 <div class="paper-card-cover">
 <img alt="Copertina del White Paper La Riserva, patrimonio strategico della resilienza" decoding="async" loading="lazy" src="pubblicazioni/Archivio/2026.09.12-riserva-patrimonio-strategico-copertina.png"/>
 <span class="paper-type-badge">White Paper</span>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Settembre 2026</span>
+<span class="paper-card-meta">White Paper · Settembre 2026</span><span class="paper-card-theme">Difesa e Sicurezza · Educazione, Formazione e Specializzazione</span>
 <h4 class="paper-card-title">La Riserva, patrimonio strategico della resilienza</h4>
 <p class="paper-card-author">A cura di Vincenzo D’Anna</p>
 <p class="paper-card-abstract">Massa, competenze e profondità diventano strategiche quando Riserva, società, istituzioni e sistema produttivo sono preparati e integrati prima della crisi.</p>
@@ -1392,11 +1394,11 @@
 </div>
 </a>
 </article>
-<article class="paper-card--cover-image paper-card" data-type="white-paper">
+<article class="paper-card--cover-image paper-card" data-type="white-paper" data-theme="5|1" data-theme-primary="5" data-layer="civile" data-category="Infrastrutture Strategiche, Tecnologia e Sistemi Complessi|Difesa e Sicurezza"> 
 <a aria-label="Apri il White Paper: Trasformare tecnologie avanzate, dati e innovazione in superiorità operativa" class="paper-card-link" href="pubblicazioni/2026.08.27-white-paper-trasformare-tecnologie-avanzate.html">
 <div class="paper-card-cover"><img alt="Copertina del White Paper Trasformare tecnologie avanzate, dati e innovazione in superiorità operativa" decoding="async" height="1696" loading="lazy" src="pubblicazioni/Archivio/2026.08.27-Trasformare-tecnologie-avanzate-dati-innovazione-superiorita-operativa-copertina.jpg" width="1200"/><span class="paper-type-badge">White Paper</span></div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Agosto 2026</span>
+<span class="paper-card-meta">White Paper · Agosto 2026</span><span class="paper-card-theme">Infrastrutture Strategiche, Tecnologia e Sistemi Complessi · Difesa e Sicurezza</span>
 <h4 class="paper-card-title">Trasformare tecnologie avanzate, dati e innovazione in superiorità operativa</h4>
 <p class="paper-card-author">A cura di Francesco Scordo</p>
 <p class="paper-card-abstract">Il White Paper esamina le tecnologie quantistiche come capacità abilitante per la Difesa, indicando priorità operative in formazione, comunicazioni, sensoristica, calcolo e gestione dei dati.</p>
@@ -1404,11 +1406,11 @@
 </div>
 </a>
 </article>
-<article class="paper-card--cover-image paper-card" data-type="white-paper">
+<article class="paper-card--cover-image paper-card" data-type="white-paper" data-theme="7|5" data-theme-primary="7" data-layer="sociale" data-category="Diritto e Legittimità|Infrastrutture Strategiche, Tecnologia e Sistemi Complessi"> 
 <a aria-label="Apri il White Paper: Armi autonome: la corsa regolatoria americana e il vuoto del diritto internazionale" class="paper-card-link" href="pubblicazioni/2026.08.16-white-paper-armi-autonome.html">
 <div class="paper-card-cover"><img alt="Copertina del White Paper Armi autonome: la corsa regolatoria americana e il vuoto del diritto internazionale" decoding="async" height="1696" loading="lazy" src="pubblicazioni/Archivio/2026.08.16-Armi-autonome-corsa-regolatoria-americana-vuoto-diritto-internazionale-copertina.jpg" width="1200"/><span class="paper-type-badge">White Paper</span></div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Agosto 2026</span>
+<span class="paper-card-meta">White Paper · Agosto 2026</span><span class="paper-card-theme">Diritto e Legittimità · Infrastrutture Strategiche, Tecnologia e Sistemi Complessi</span>
 <h4 class="paper-card-title">Armi autonome: la corsa regolatoria americana e il vuoto del diritto internazionale</h4>
 <p class="paper-card-author">A cura di Miriam Foti</p>
 <p class="paper-card-abstract">Il 2026 ridefinisce il confine tra decisione umana e funzione algoritmica, tra corsa regolatoria statunitense, negoziato multilaterale e responsabilità nel diritto internazionale.</p>
@@ -1416,11 +1418,11 @@
 </div>
 </a>
 </article>
-<article class="paper-card--cover-image paper-card" data-type="white-paper">
+<article class="paper-card--cover-image paper-card" data-type="white-paper" data-theme="1|9" data-theme-primary="1" data-layer="militare" data-category="Difesa e Sicurezza|Informazione, Media e Dominio Cognitivo"> 
 <a aria-label="Apri il White Paper: La minaccia della Federazione Russa verso le democrazie europee" class="paper-card-link" href="pubblicazioni/2026.07.15-white-paper-minaccia-russa-democrazie-europee.html">
 <div class="paper-card-cover"><img alt="Copertina del White Paper La minaccia della Federazione Russa verso le democrazie europee" decoding="async" height="1696" loading="lazy" src="pubblicazioni/Archivio/2026.07.15-La-minaccia-della-Federazione-Russa-verso-le-democrazie-europee-copertina.jpg" width="1200"/><span class="paper-type-badge">White Paper</span></div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Luglio 2026</span>
+<span class="paper-card-meta">White Paper · Luglio 2026</span><span class="paper-card-theme">Difesa e Sicurezza · Informazione, Media e Dominio Cognitivo</span>
 <h4 class="paper-card-title">La minaccia della Federazione Russa verso le democrazie europee</h4>
 <p class="paper-card-author">A cura di Francesco Trevisan</p>
 <p class="paper-card-abstract">Operazioni sotto soglia, sabotaggi, manipolazione informativa e scenari di pressione sul fianco orientale dell’Alleanza.</p>
@@ -1428,11 +1430,11 @@
 </div>
 </a>
 </article>
-<article class="paper-card--cover-image paper-card" data-type="white-paper">
+<article class="paper-card--cover-image paper-card" data-type="white-paper" data-theme="5|2" data-theme-primary="5" data-layer="civile" data-category="Infrastrutture Strategiche, Tecnologia e Sistemi Complessi|Governance e Policy"> 
 <a aria-label="Apri il White Paper: Sovranità tecnologica: la nuova frontiera della democrazia europea" class="paper-card-link" href="pubblicazioni/2026.07.15-white-paper-sovranita-tecnologica-democrazia-europea.html">
 <div class="paper-card-cover"><img alt="Copertina del White Paper Sovranità tecnologica: la nuova frontiera della democrazia europea" decoding="async" height="1696" loading="lazy" src="pubblicazioni/Archivio/2026.07.15-Sovranita-tecnologica-democrazia-europea-copertina.jpg" width="1200"/><span class="paper-type-badge">White Paper</span></div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Luglio 2026</span>
+<span class="paper-card-meta">White Paper · Luglio 2026</span><span class="paper-card-theme">Infrastrutture Strategiche, Tecnologia e Sistemi Complessi · Governance e Policy</span>
 <h4 class="paper-card-title">Sovranità tecnologica: la nuova frontiera della democrazia europea</h4>
 <p class="paper-card-author">A cura di Francesco Custureri</p>
 <p class="paper-card-abstract">Cloud, dati, semiconduttori e intelligenza artificiale sono infrastrutture di potere: governarle significa difendere autonomia, diritti e libertà democratiche.</p>
@@ -1440,11 +1442,11 @@
 </div>
 </a>
 </article>
-<article class="paper-card--cover-image paper-card" data-type="white-paper">
+<article class="paper-card--cover-image paper-card" data-type="white-paper" data-theme="2" data-theme-primary="2" data-layer="civile" data-category="Governance e Policy"> 
 <a aria-label="Apri il White Paper: Prima del tavolo: il contesto come forza negoziale" class="paper-card-link" href="pubblicazioni/Prima_del_tavolo_contesto_forza_negoziale_IT.html">
 <div class="paper-card-cover"><img alt="Copertina del White Paper Prima del tavolo: il contesto come forza negoziale" decoding="async" height="1696" loading="lazy" src="pubblicazioni/Archivio/2026.07.14-Prima-del-tavolo-contesto-forza-negoziale-copertina.jpg" width="1200"/><span class="paper-type-badge">White Paper</span></div>
 <div class="paper-card-body">
-<span class="paper-card-meta">White Paper · Luglio 2026</span>
+<span class="paper-card-meta">White Paper · Luglio 2026</span><span class="paper-card-theme">Governance e Policy</span>
 <h4 class="paper-card-title">Prima del tavolo: il contesto come forza negoziale</h4>
 <p class="paper-card-author">A cura di Filippo Martini</p>
 <p class="paper-card-abstract">Il contesto come configurazione dinamica di stakeholder e basi di potere che precede e condiziona il negoziato.</p>
@@ -1503,13 +1505,13 @@
 <p class="paper-archive-intro">Una selezione di libri, saggi, articoli, contributi scientifici e altri lavori editoriali firmati dai Membri DYNAMES e pubblicati da editori, riviste e piattaforme esterne, oppure realizzati in forma indipendente.</p>
 </div>
 <div class="papers-grid member-publications-grid">
-<article class="paper-card member-publication-card">
+<article class="paper-card member-publication-card" data-theme="5|2" data-theme-primary="5" data-layer="civile" data-category="Infrastrutture Strategiche, Tecnologia e Sistemi Complessi|Governance e Policy"> 
 <a aria-label="Apri la pubblicazione: Dal non allineamento politico al non allineamento digitale: l’India come potenza ibrida nell’ordine multipolare eurasiatico" class="paper-card-link" href="pubblicazioni/2026.08.09-india-potenza-ibrida.html">
 <div class="paper-card-cover">
 <img alt="Copertina del contributo di Aniello Inverso nel volume India Potenza Eurasiatica" src="pubblicazioni/Archivio/2026.08.09-india-potenza-ibrida-cover.jpg"/>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">Contributo in volume · Orizzonti d’Eurasia / Callive Edizioni · Agosto 2026</span>
+<span class="paper-card-meta">Contributo in volume · Orizzonti d’Eurasia / Callive Edizioni · Agosto 2026</span><span class="paper-card-theme">Infrastrutture Strategiche, Tecnologia e Sistemi Complessi · Governance e Policy</span>
 <h4 class="paper-card-title">Dal non allineamento politico al non allineamento digitale: l’India come potenza ibrida nell’ordine multipolare eurasiatico</h4>
 <p class="paper-card-author">Di Aniello Inverso · Junior Fellow DYNAMES</p>
 <p class="paper-card-abstract">Nel volume <em>India Potenza Eurasiatica</em>, Aniello Inverso interpreta l’evoluzione dell’autonomia strategica indiana come passaggio dal non allineamento politico al digital non-alignment, analizzando sovranità tecnologica, infrastrutture digitali, cybersecurity, spazio e ruolo dell’India nel nuovo ordine multipolare eurasiatico.</p>
@@ -1517,26 +1519,26 @@
 </div>
 </a>
 </article>
-<article class="paper-card member-publication-card">
+<article class="paper-card member-publication-card" data-theme="9|10" data-theme-primary="9" data-layer="sociale" data-category="Informazione, Media e Dominio Cognitivo|Educazione, Formazione e Specializzazione"> 
 <a aria-label="Apri la pubblicazione: La mente quale obiettivo strategico" class="paper-card-link" href="pubblicazioni/2026.07.28-mente-obiettivo-strategico.html">
 <div class="paper-card-cover">
 <img alt="Copertina del volume Guerra cognitiva e sicurezza nazionale, a cura di Roberto Sgalla e Alessandro Sterpa" src="pubblicazioni/Archivio/danna-sterpa-guerra-cognitiva.jpg"/>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">Contributo in volume · Editoriale Scientifica · Luglio 2026</span>
+<span class="paper-card-meta">Contributo in volume · Editoriale Scientifica · Luglio 2026</span><span class="paper-card-theme">Informazione, Media e Dominio Cognitivo · Educazione, Formazione e Specializzazione</span>
 <h4 class="paper-card-title">La mente quale obiettivo strategico</h4>
 <p class="paper-card-author">Di Gen. C.A. (ris.) Massimo Panizzi · Direttore Editoriale DYNAMES</p>
 <p class="paper-card-abstract">Nel volume <em>Guerra cognitiva e sicurezza nazionale. Profili giuridici e istituzionali</em>, a cura di Roberto Sgalla e Alessandro Sterpa, Massimo Panizzi analizza la mente come obiettivo strategico della competizione contemporanea e individua nel pensiero critico, nell’intelligenza culturale, nell’educazione e nella leadership responsabile le principali infrastrutture della resilienza cognitiva e democratica.</p>
 <span class="paper-card-cta">Apri la pubblicazione</span>
 </div>
 </a>
-</article><article class="paper-card member-publication-card">
+</article><article class="paper-card member-publication-card" data-theme="8|9" data-theme-primary="8" data-layer="sociale" data-category="Politica e Società|Informazione, Media e Dominio Cognitivo"> 
 <a aria-label="Apri la pubblicazione: Calcio, politica e potere" class="paper-card-link" href="pubblicazioni/2026.07.20-calcio-e-potere.html">
 <div class="paper-card-cover">
 <img alt="Copertina del libro Calcio, politica e potere di Narcís Pallarès-Domènech, Alessio Postiglione e Valerio Mancini" src="pubblicazioni/Archivio/calcio-e-politica.jpg"/>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">Libro · Geopolitica dello sport · 2023</span>
+<span class="paper-card-meta">Libro · Geopolitica dello sport · 2023</span><span class="paper-card-theme">Politica e Società · Informazione, Media e Dominio Cognitivo</span>
 <h4 class="paper-card-title">Calcio, politica e potere</h4>
 <p class="paper-card-author">Di Narcís Pallarès-Domènech, Alessio Postiglione e Valerio Mancini · Alessio Postiglione, Direttore Scientifico DYNAMES</p>
 <p class="paper-card-abstract">Un’analisi del calcio come attore geopolitico, strumento di soft power e spazio para-diplomatico nel quale Paesi, istituzioni e grandi interessi economici proiettano identità, influenza e ambizioni.</p>
@@ -1544,13 +1546,13 @@
 </div>
 </a>
 </article>
-<article class="paper-card member-publication-card">
+<article class="paper-card member-publication-card" data-theme="9|10" data-theme-primary="9" data-layer="sociale" data-category="Informazione, Media e Dominio Cognitivo|Educazione, Formazione e Specializzazione"> 
 <a aria-label="Apri la pubblicazione: Generazione Z e conflitto cognitivo" class="paper-card-link" href="pubblicazioni/2026.07.20-generazione-z-e-conflitto-cognitivo.html">
 <div class="paper-card-cover">
 <img alt="Frontespizio della tesi La Generazione Z al centro del Conflitto Cognitivo Globale di Francesco Cirigliano" src="pubblicazioni/Archivio/cirigliano.jpg"/>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">Tesi di Master · Informazione e Dominio Cognitivo · A.A. 2025–2026</span>
+<span class="paper-card-meta">Tesi di Master · A.A. 2025–2026</span><span class="paper-card-theme">Informazione, Media e Dominio Cognitivo · Educazione, Formazione e Specializzazione</span>
 <h4 class="paper-card-title">Generazione Z e conflitto cognitivo</h4>
 <p class="paper-card-author">Di Francesco Cirigliano · Junior Fellow DYNAMES</p>
 <p class="paper-card-abstract">Uno studio multidisciplinare sulla vulnerabilità cognitiva della Generazione Z e sui fattori di radicalizzazione dei giovani, tra salute, social media, disinformazione ed economia dell’attenzione.</p>
@@ -1558,13 +1560,13 @@
 </div>
 </a>
 </article>
-<article class="paper-card member-publication-card">
+<article class="paper-card member-publication-card" data-theme="1|7" data-theme-primary="1" data-layer="militare" data-category="Difesa e Sicurezza|Diritto e Legittimità"> 
 <a aria-label="Apri la pubblicazione: Difesa è libertà" class="paper-card-link" href="pubblicazioni/2026.07.20-difesa-e-liberta.html">
 <div class="paper-card-cover">
 <img alt="Copertina del libro Difesa è libertà di Massimo Panizzi" src="pubblicazioni/Archivio/2026.07.20-difesa-e-liberta.jpg"/>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">Libro · Historica Edizioni · Luglio 2026</span>
+<span class="paper-card-meta">Libro · Historica Edizioni · Luglio 2026</span><span class="paper-card-theme">Difesa e Sicurezza · Diritto e Legittimità</span>
 <h4 class="paper-card-title">Difesa è libertà</h4>
 <p class="paper-card-author">Di Gen. C.A. (ris.) Massimo Panizzi · Direttore Editoriale DYNAMES</p>
 <p class="paper-card-abstract">Nel volume, con prefazione di Maurizio Caprara, Massimo Panizzi riflette sul legame tra sicurezza e libertà, interpretando la cultura della Difesa come tutela delle istituzioni, dell’informazione, della formazione e dell’indipendenza nazionale.</p>
@@ -1572,13 +1574,13 @@
 </div>
 </a>
 </article>
-<article class="paper-card member-publication-card">
+<article class="paper-card member-publication-card" data-theme="9|1" data-theme-primary="9" data-layer="sociale" data-category="Informazione, Media e Dominio Cognitivo|Difesa e Sicurezza"> 
 <a aria-label="Apri la pubblicazione: Conflitti e confini immateriali" class="paper-card-link" href="pubblicazioni/2026.07.18-conflitti-e-confini-immateriali.html">
 <div class="paper-card-cover">
 <img alt="Copertina del volume Guerra cognitiva e sicurezza nazionale, a cura di Roberto Sgalla e Alessandro Sterpa" src="pubblicazioni/Archivio/danna-sterpa-guerra-cognitiva.jpg"/>
 </div>
 <div class="paper-card-body">
-<span class="paper-card-meta">Contributo in volume · Editoriale Scientifica · Luglio 2026</span>
+<span class="paper-card-meta">Contributo in volume · Editoriale Scientifica · Luglio 2026</span><span class="paper-card-theme">Informazione, Media e Dominio Cognitivo · Difesa e Sicurezza</span>
 <h4 class="paper-card-title">Conflitti e confini immateriali</h4>
 <p class="paper-card-author">Di Vincenzo D’Anna · Membro DYNAMES</p>
 <p class="paper-card-abstract">Contributo di Vincenzo D’Anna nel volume <em>Guerra cognitiva e sicurezza nazionale. Profili giuridici e istituzionali</em>, a cura di Roberto Sgalla e Alessandro Sterpa, pubblicato da Editoriale Scientifica. Un’analisi della violenza ibrida, della propaganda, del governo del caos e delle possibili strategie di difesa del dominio cognitivo.</p>
@@ -1615,34 +1617,34 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const paperArchive = document.querySelector('[aria-labelledby="paper-archive-title"]');
-    if (!paperArchive) return;
-
-    const filterButtons = paperArchive.querySelectorAll('.paper-filter');
-    const paperCards = paperArchive.querySelectorAll('.paper-card');
+    const topic = document.getElementById('topicSelect');
+    if (!paperArchive || !topic) return;
+    const filterButtons = [...paperArchive.querySelectorAll('.paper-filter')];
+    const paperCards = [...paperArchive.querySelectorAll('.paper-card[data-theme]')];
+    const memberCards = [...document.querySelectorAll('.member-publications-grid .paper-card[data-theme]')];
+    const report = document.querySelector('[data-research-report]');
     const emptyState = paperArchive.querySelector('.paper-filter-empty');
-
-    if (!filterButtons.length || !paperCards.length) return;
-
-    filterButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            const selectedType = button.dataset.filter;
-            let visibleCards = 0;
-
-            filterButtons.forEach(function (item) {
-                const isActive = item === button;
-                item.classList.toggle('active', isActive);
-                item.setAttribute('aria-pressed', String(isActive));
-            });
-
-            paperCards.forEach(function (card) {
-                const isVisible = selectedType === 'all' || card.dataset.type === selectedType;
-                card.hidden = !isVisible;
-                if (isVisible) visibleCards += 1;
-            });
-
-            if (emptyState) emptyState.hidden = visibleCards > 0;
-        });
-    });
+    const memberArchive = document.querySelector('.member-publications-archive');
+    const selected = new URLSearchParams(location.search).get('tema');
+    if ([...topic.options].some(o=>o.value===selected)) topic.value=selected;
+    let selectedType='all';
+    function matches(element) { return topic.value==='all' || (element.dataset.theme||'').split('|').includes(topic.value); }
+    function apply() {
+        let visible=0, members=0;
+        for(const card of paperCards){const show=matches(card)&&(selectedType==='all'||card.dataset.type===selectedType);card.hidden=!show;if(show)visible++;}
+        if(emptyState)emptyState.hidden=visible>0;
+        for(const card of memberCards){const show=matches(card);card.hidden=!show;if(show)members++;}
+        if(memberArchive)memberArchive.hidden=topic.value!=='all'&&members===0;
+        if(report){
+          const container=report.closest('.publications-structured')||report.parentElement;
+          const show=matches(report);report.hidden=!show;
+          if(container&&container!==report&&container.contains(report)){container.hidden=!show;const heading=container.previousElementSibling;if(heading?.classList.contains('publication-section-title'))heading.hidden=!show;}
+        }
+        for(const button of filterButtons){const active=button.dataset.filter===selectedType;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
+    }
+    for(const button of filterButtons)button.addEventListener('click',()=>{selectedType=button.dataset.filter;apply();});
+    topic.addEventListener('change',()=>{const url=new URL(location.href);if(topic.value==='all')url.searchParams.delete('tema');else url.searchParams.set('tema',topic.value);history.replaceState(null,'',url);apply();});
+    apply();
 });
 </script>
 </body>
