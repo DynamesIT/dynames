@@ -7,6 +7,8 @@
     (function () {
         'use strict';
 
+        if (window.location.protocol === 'file:') return;
+
         const GA_MEASUREMENT_ID = 'G-CRR71TH6YJ';
         const CONSENT_KEY = 'dynames_cookie_consent_v1';
         const CONSENT_DURATION_DAYS = 180;
@@ -318,13 +320,13 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>DYNAMES | Forze, Sistemi e Resilienza</title>
-<meta content="Framework analitico DYNAMES: forze, sistemi, resilienza e lente di rischio per leggere le dinamiche strategiche e generare nuove domande di ricerca." name="description"/>
+<meta content="Framework analitico DYNAMES: le forze, i dieci sistemi nei layer militare, civile e sociale e la lente comune di rischio." name="description"/>
 <link href="assets/logo%20DYNAMES%20positivo%20-%20quadrato.png" rel="icon" type="image/png"/>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;family=Playfair+Display:wght@400;500;600;700&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
 <meta content="DYNAMES | Forze, Sistemi e Resilienza" property="og:title"/>
-<meta content="Esplora il framework DYNAMES per leggere forze, sistemi, resilienza e interdipendenze strategiche." property="og:description"/>
+<meta content="Esplora i dieci sistemi DYNAMES, la loro resilienza e le interdipendenze strategiche attraverso le forze e la lente comune di rischio." property="og:description"/>
 <meta content="https://dynames.it/assets/logo%20DYNAMES%20positivo%20-%20quadrato.png" property="og:image"/>
 <meta content="website" property="og:type"/>
 <script type="application/ld+json">
@@ -1285,6 +1287,79 @@
 @media(max-width:640px){.page-index{padding:20px 16px;margin-bottom:32px}.page-index-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page-index-links a{justify-content:center;text-align:center;padding:10px 8px;font-size:.72rem}}
 @media(max-width:360px){.page-index-links{grid-template-columns:1fr}}
 </style>
+
+<style id="dynames-systems-2027">
+#risk-lens-title,#layer-militare-title,#layer-civile-title,#layer-sociale-title,.system-card { scroll-margin-top:120px; }
+.integrated-flow { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.integrated-flow .framework-flow-step:nth-child(2)::after { display:block; }
+.flow-link { text-decoration:none; transition:border-color .2s,box-shadow .2s; }
+.flow-link:hover { border-color:var(--gold); box-shadow:var(--shadow-sm); }
+.flow-link:focus-visible, .system-layer-navigation a:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+.flow-layers { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin-top:9px; }
+.flow-layers span { font-size:.66rem; font-family:Montserrat,sans-serif; font-weight:700; color:#fff; padding:3px 8px; border-radius:4px; background:#344b3b; }
+.flow-layers span:nth-child(2) { background:#25466a; }
+.flow-layers span:nth-child(3) { background:#876b43; }
+.system-layer-navigation{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:27px 0 16px}
+.system-layer-navigation a{border:1px solid currentColor;padding:10px 18px;font:700 .83rem Montserrat,sans-serif;border-radius:8px;text-decoration:none;background:#fff}
+.system-layer-navigation .jump-military{color:#344b3b}.system-layer-navigation .jump-civil{color:#25466a}.system-layer-navigation .jump-social{color:#876b43}
+.system-layer-navigation a:hover{background:#f2eee6}
+.layer-note { text-align:center; color:var(--slate-grey); font-size:.95rem; max-width:860px; margin:0 auto 34px; }
+.system-layer { --layer:#344b3b; --layer-bg:#edf2ed; margin:36px 0; border:1px solid rgba(51,65,85,.12); border-radius:var(--radius-lg); overflow:hidden; background:var(--layer-bg); box-shadow:var(--shadow-sm); }
+.system-layer.layer-civile { --layer:#25466a; --layer-bg:#eef3f8; }
+.system-layer.layer-sociale { --layer:#876b43; --layer-bg:#f5f0e7; }
+.system-layer-heading { position:static; z-index:auto; backdrop-filter:none; background:var(--layer); color:white; border:0; padding:25px 30px; }
+.system-layer-heading h3 { font-family:Montserrat,sans-serif; font-size:1.55rem; font-weight:800; letter-spacing:.03em; text-transform:uppercase; line-height:1.25; }
+.system-layer-heading p { color:rgba(255,255,255,.92); margin-top:7px; font-size:.93rem; }
+.system-grid { display:grid; gap:20px; padding:24px; align-items:stretch; }
+.system-grid-military { grid-template-columns:1fr; }
+.system-grid-civil { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.system-grid-civil .system-card { grid-column:span 2; }
+.system-grid-civil .system-card:nth-child(n+4) { grid-column:span 3; }
+.system-grid-social { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.system-card { min-width:0; background:#fff; border:1px solid rgba(51,65,85,.13); border-radius:15px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 6px 18px rgba(11,17,32,.055); }
+.system-card-featured { display:grid; grid-template-columns:minmax(0,42%) minmax(0,58%); }
+.system-media { aspect-ratio:16/9; overflow:hidden; background:#e2e8f0; }
+.system-card-featured .system-media { align-self:center; aspect-ratio:16/9; min-height:0; margin:18px 0 18px 18px; border-radius:11px; }
+.system-image { width:100%; height:100%; object-fit:cover; object-position:center; display:block; }
+.system-body { padding:24px 23px 26px; flex:1; display:flex; flex-direction:column; }
+.system-title { font-family:Montserrat,sans-serif; font-size:clamp(1.05rem,1.3vw,1.4rem); line-height:1.3; font-weight:800; color:var(--night-blue); margin:0 0 13px; overflow-wrap:break-word; }
+.system-card-featured .system-title { font-size:clamp(1.35rem,2vw,1.9rem); }
+.system-number { color:var(--layer); }
+.system-description { line-height:1.67; color:var(--slate-grey); font-size:.97rem; margin-bottom:20px; }
+.system-resilience { padding-top:16px; border-top:1px solid rgba(51,65,85,.14); margin-top:auto; }
+.system-resilience h5 { color:var(--layer); font-family:Montserrat,sans-serif; font-weight:800; font-size:.76rem; letter-spacing:.055em; text-transform:uppercase; margin:0 0 10px; }
+.system-resilience ul { padding-left:1.1rem; color:var(--slate-grey); font-size:.89rem; line-height:1.5; }
+.system-resilience li { padding-left:2px; margin-bottom:5px; }
+.system-resilience li::marker { color:var(--layer); }
+.system-card-featured .system-resilience ul { columns:2; column-gap:24px; }
+.system-card-featured .system-resilience li { break-inside:avoid; }
+.integrated-risk { padding-top:36px; border-top:1px solid rgba(51,65,85,.16); margin-top:58px; }
+.integrated-risk .risk-lens-copy { text-align:center; max-width:920px; margin:0 auto 22px; }
+.integrated-risk .risk-lens { margin-top:0; }
+.integrated-risk .resilience-sources { margin-top:28px; }
+@media(max-width:1020px) {
+ .system-grid-civil { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .system-grid-civil .system-card, .system-grid-civil .system-card:nth-child(n+4) { grid-column:auto; }
+ .system-grid-civil .system-card:last-child { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; }
+ .system-grid-civil .system-card:last-child .system-media { align-self:center; aspect-ratio:16/9; margin:14px 0 14px 14px; border-radius:10px; }
+ .system-card-featured { grid-template-columns:minmax(0,38%) minmax(0,62%); }
+ .system-card-featured .system-resilience ul { columns:1; }
+}
+@media(max-width:700px) {
+ .integrated-flow { grid-template-columns:1fr; }
+ .integrated-flow .framework-flow-step::after{display:none!important}
+ .system-layer-heading {padding:19px 19px;}
+ .system-layer-heading h3 {font-size:1.25rem}
+ .system-grid {grid-template-columns:1fr;gap:14px;padding:14px}
+ .system-grid-civil .system-card:last-child, .system-card-featured {display:flex;flex-direction:column;grid-column:auto}
+ .system-card-featured .system-media,.system-grid-civil .system-card:last-child .system-media{aspect-ratio:16/9;min-height:0;align-self:stretch;margin:0;border-radius:0;}
+ .system-body{padding:20px 17px}
+ .system-title,.system-card-featured .system-title{font-size:1.2rem}
+ .system-layer-navigation{gap:7px}
+ .system-layer-navigation a{padding:8px 11px;font-size:.73rem}
+}
+</style>
+
 </head>
 <body>
 <header>
@@ -1311,7 +1386,7 @@
 <section class="hero">
 <div class="container hero-inner">
 <h1 class="hero-title">Esplora DYNAMES</h1>
-<p class="hero-subtitle">Osservare le forze. Comprendere i sistemi. Analizzare le interdipendenze.</p>
+<p class="hero-subtitle">Osservare il potere. Comprendere i sistemi. Analizzare le interdipendenze.</p>
 </div>
 </section>
 <main>
@@ -1320,8 +1395,8 @@
   <div class="page-index-links">
     <a href="#framework-overview-title">Framework analitico</a>
     <a href="#forces-title">Le Forze</a>
-    <a href="#systems-title">I Sistemi</a>
-    <a href="#resilience-framework-title">La Resilienza</a>
+    <a href="#systems-title">I Sistemi e la Resilienza</a>
+    <a href="#risk-lens-title">Lente comune di rischio</a>
     <a href="#editorial-guidelines-title">Linee guida redazionali</a>
     <a href="#collaborazioni-aperte-title">Collaborazioni aperte</a>
   </div>
@@ -1331,14 +1406,13 @@
 <div class="framework-overview-card">
 <div class="section-heading">
 <div class="systems-kicker">DYNAMES Analytical Framework</div>
-<h2 class="section-title" id="framework-overview-title">Un metodo per leggere le dinamiche strategiche</h2>
-<p class="section-intro">DYNAMES osserva come gli attori esercitano potere e influenza, come queste forze interagiscono con i sistemi strategici e come tali sistemi resistono, si adattano o si trasformano di fronte a pressioni, dipendenze e shock.</p>
+<h2 class="section-title" id="framework-overview-title">Forze, Sistemi e Resilienza</h2>
+<p class="section-intro">DYNAMES studia gli strumenti attraverso cui gli attori esercitano potere e influenza, i sistemi sui quali si producono gli effetti e la capacità di ciascun sistema di resistere, adattarsi e recuperare di fronte a pressioni, dipendenze e shock.</p>
 </div>
-<div aria-label="Percorso del framework DYNAMES" class="framework-flow">
-<div class="framework-flow-step"><span class="framework-flow-kicker">1</span><strong>Forze</strong><small>Come viene esercitato il potere</small></div>
-<div class="framework-flow-step"><span class="framework-flow-kicker">2</span><strong>Sistemi</strong><small>Dove si producono gli effetti</small></div>
-<div class="framework-flow-step"><span class="framework-flow-kicker">3</span><strong>Resilienza</strong><small>Come il sistema reagisce e si adatta</small></div>
-<div class="framework-flow-step"><span class="framework-flow-kicker">4</span><strong>Effetti</strong><small>Come conseguenze e vulnerabilità si propagano</small></div>
+<div aria-label="Percorso del framework DYNAMES" class="framework-flow integrated-flow">
+<a class="framework-flow-step flow-link" href="#forces-title"><span class="framework-flow-kicker">1</span><strong>Le Forze</strong><small>Gli strumenti di esercizio del potere · DIMEFIL</small></a>
+<a class="framework-flow-step flow-link" href="#systems-title"><span class="framework-flow-kicker">2</span><strong>I Sistemi e la Resilienza</strong><small>Dieci aree, tre layer interdipendenti</small><span class="flow-layers"><span>Militare</span><span>Civile</span><span>Sociale</span></span></a>
+<a class="framework-flow-step flow-link" href="#risk-lens-title"><span class="framework-flow-kicker">3</span><strong>Lente comune di rischio</strong><small>Minacce, dipendenze, vulnerabilità ed effetti</small></a>
 </div>
 </div>
 </section><section aria-labelledby="forces-title" class="content-section container forces-section">
@@ -1365,188 +1439,109 @@
 <p><strong>Riferimenti:</strong> <a href="https://ndupress.ndu.edu/Media/News/News-Article-View/Article/2106566/putting-the-fil-into-dime-growing-joint-understanding-of-the-instruments-of-pow/" rel="noopener noreferrer" target="_blank">Joint Force Quarterly 97 — Putting the “FIL” into “DIME”</a> · <a href="https://www.nato.int/content/dam/nato/webready/documents/deep/DEEP-resilience-reference-curriculum-en.pdf" rel="noopener noreferrer" target="_blank">NATO Resilience Reference Curriculum</a>.</p>
 </div>
 </details>
-</section><section class="content-section systems-section container">
+</section><section class="content-section systems-section container" aria-labelledby="systems-title">
 <div class="section-heading">
-<div class="systems-kicker">2 · I Sistemi</div><h2 class="section-title" id="systems-title">Dove si producono gli effetti</h2>
-<p class="section-intro">Le dieci aree DYNAMES rappresentano i principali sistemi e domini nei quali le forze interagiscono, generando opportunità, dipendenze, vulnerabilità e trasformazioni. Restano la porta d’ingresso editoriale per articoli, studi e collaborazioni.</p>
+<div class="systems-kicker">2 · I Sistemi e la Resilienza</div>
+<h2 class="section-title" id="systems-title">Dove si producono gli effetti</h2>
+<p class="section-intro">Le dieci aree DYNAMES rappresentano sistemi e domini di interesse strategico, organizzati nei tre layer della resilienza: militare, civile e sociale. Sono al tempo stesso ambiti di ricerca, categorie editoriali e chiavi di lettura delle capacità di assorbimento, adattamento, continuità e recupero.</p>
 <p class="theory-reference"><strong>Joseph S. Nye Jr. · <cite>Public Diplomacy and Soft Power</cite> (2008), p. 94</strong><br/><q lang="en">Power is the ability to affect others to obtain the outcomes you want.</q> <a href="https://journals.sagepub.com/doi/10.1177/0002716207311699" rel="noopener noreferrer" target="_blank">Riferimento</a></p>
 </div>
-<div class="topics-grid">
-<a aria-label="Difesa e Sicurezza" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Difesa e Sicurezza" class="topic-image" src="assets/themes/difesa-sicurezza.png"/>
+<div class="system-layer-navigation" aria-label="Vai al layer"><a href="#layer-militare-title" class="jump-military">Layer militare</a><a href="#layer-civile-title" class="jump-civil">Layer civile</a><a href="#layer-sociale-title" class="jump-social">Layer sociale</a></div>
+<p class="layer-note">La collocazione in un layer indica l’ambito prevalente di ciascun sistema. I sistemi sono interdipendenti: uno shock può propagarsi oltre il proprio layer e produrre conseguenze sugli altri.</p>
+<section class="system-layer layer-militare" aria-labelledby="layer-militare-title">
+ <header class="system-layer-heading"><div><h3 id="layer-militare-title">Layer militare</h3><p>Capacità di difesa, sicurezza e sostenimento dell’azione militare.</p></div></header>
+ <div class="system-grid system-grid-military">
+ <article class="system-card system-card-featured" id="tema-1" aria-labelledby="tema-title-1">
+ <div class="system-media"><img alt="Simboli della difesa, radar e capacità militari su un globo (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/01-difesa-sicurezza.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-1"><span class="system-number">1.</span> Difesa e Sicurezza</h4>
+ <p class="system-description">Politiche di difesa, deterrenza, sicurezza nazionale e internazionale, capacità militari, intelligence, prontezza, comando e controllo, sostenimento e protezione delle forze.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Comando e controllo</li><li>Intelligence e comprensione strategica</li><li>Prontezza, generazione e rigenerazione delle forze</li><li>Impiego della potenza militare ed effetti strategici</li><li>Continuità informativa, cyber, elettromagnetica e spaziale</li><li>Sostenimento strategico e capacità di durata</li><li>Protezione, sopravvivenza e recupero</li></ul></div>
+ </div>
+</article>
+ </div></section><section class="system-layer layer-civile" aria-labelledby="layer-civile-title">
+ <header class="system-layer-heading"><div><h3 id="layer-civile-title">Layer civile</h3><p>Continuità delle funzioni pubbliche, delle risorse, dell’economia e dei servizi essenziali.</p></div></header>
+ <div class="system-grid system-grid-civil">
+ <article class="system-card" id="tema-2" aria-labelledby="tema-title-2">
+ <div class="system-media"><img alt="Istituzioni, deliberazione collettiva e documenti di policy (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/02-governance-policy.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-2"><span class="system-number">2.</span> Governance e Policy</h4>
+ <p class="system-description">Processi decisionali, politiche pubbliche, coordinamento istituzionale, capacità amministrativa, gestione delle crisi e continuità delle funzioni essenziali dello Stato.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Continuità del governo e dei servizi pubblici essenziali</li><li>Capacità decisionale, coordinamento e risposta alle crisi</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-3" aria-labelledby="tema-title-3">
+ <div class="system-media"><img alt="Reticoli energetici, risorse idriche e territorio agricolo (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/03-risorse-energia.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-3"><span class="system-number">3.</span> Risorse ed Energia</h4>
+ <p class="system-description">Risorse naturali e strategiche, sicurezza energetica, materie prime, approvvigionamenti alimentari e idrici, sostenibilità e autonomia strategica.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Resilienza dell’approvvigionamento energetico</li><li>Resilienza delle risorse alimentari e idriche</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-4" aria-labelledby="tema-title-4">
+ <div class="system-media"><img alt="Mercati, industria, capitale e crescita economica (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/04-finanza-economia.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-4"><span class="system-number">4.</span> Finanza ed Economia</h4>
+ <p class="system-description">Sistemi economici, mercati finanziari, investimenti, industria, commercio, capacità produttiva, filiere strategiche e sicurezza economica.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Continuità economica, finanziaria e produttiva</li><li>Resilienza delle filiere e accesso a capitali e mercati</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-5" aria-labelledby="tema-title-5">
+ <div class="system-media"><img alt="Infrastrutture di trasporto, circuiti e reti digitali (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/05-infrastrutture-tecnologia-sistemi-complessi.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-5"><span class="system-number">5.</span> Infrastrutture Strategiche, Tecnologia e Sistemi Complessi</h4>
+ <p class="system-description">Infrastrutture critiche, trasporti, telecomunicazioni, tecnologie emergenti, cybersicurezza, spazio, interoperabilità, continuità operativa e vulnerabilità sistemiche.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Resilienza dei sistemi di comunicazione civili</li><li>Resilienza dei sistemi di trasporto civili</li><li>Protezione e recupero delle infrastrutture e dei sistemi digitali</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-6" aria-labelledby="tema-title-6">
+ <div class="system-media"><img alt="Ospedale, simboli della medicina e assistenza alla comunità (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/06-salute-welfare.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-6"><span class="system-number">6.</span> Salute e Welfare</h4>
+ <p class="system-description">Governance sanitaria, sistemi di welfare, accesso alle cure, innovazione terapeutica, capacità di risposta alle emergenze e sostenibilità dei servizi sociosanitari.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Capacità di gestione delle vittime di massa</li><li>Continuità dei servizi sociosanitari e accesso alle cure</li></ul></div>
+ </div>
+</article>
+ </div></section><section class="system-layer layer-sociale" aria-labelledby="layer-sociale-title">
+ <header class="system-layer-heading"><div><h3 id="layer-sociale-title">Layer sociale</h3><p>Legittimità, coesione, informazione e competenze della comunità politica.</p></div></header>
+ <div class="system-grid system-grid-social">
+ <article class="system-card" id="tema-7" aria-labelledby="tema-title-7">
+ <div class="system-media"><img alt="Bilancia della giustizia, gavel e istituzioni giuridiche (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/07-diritto-legittimita.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-7"><span class="system-number">7.</span> Diritto e Legittimità</h4>
+ <p class="system-description">Ordinamenti giuridici, diritto internazionale, stato di diritto, diritti fondamentali, legittimità dell’azione pubblica e fiducia nelle istituzioni.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Fiducia, legittimità e rapporto cittadino–Stato</li><li>Continuità delle garanzie e delle istituzioni giuridiche</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-8" aria-labelledby="tema-title-8">
+ <div class="system-media"><img alt="Cittadini, assemblea e istituzioni politiche (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/08-politica-societa.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-8"><span class="system-number">8.</span> Politica e Società</h4>
+ <p class="system-description">Dinamiche politiche, rappresentanza, partecipazione civica, demografia, migrazioni, coesione sociale, identità collettive, associazionismo e rapporto tra cittadini e istituzioni.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Consapevolezza, responsabilità e partecipazione civica</li><li>Stabilità, coesione e inclusione sociale</li><li>Volontariato, associazionismo e corpi intermedi</li><li>Appartenenza multilivello e rapporto tra nazione, organizzazioni e alleanze</li><li>Gestione dei movimenti incontrollati di popolazione</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-9" aria-labelledby="tema-title-9">
+ <div class="system-media"><img alt="Profilo umano, simboli dei media e reti cognitive (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/09-informazione-media-dominio-cognitivo.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-9"><span class="system-number">9.</span> Informazione, Media e Dominio Cognitivo</h4>
+ <p class="system-description">Ecosistemi informativi, giornalismo, comunicazione strategica, opinione pubblica, disinformazione, competizione narrativa e resilienza cognitiva.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Alfabetizzazione mediatica e resilienza dell’ambiente informativo</li><li>Capacità di orientamento e risposta alla manipolazione informativa</li></ul></div>
+ </div>
+</article><article class="system-card" id="tema-10" aria-labelledby="tema-title-10">
+ <div class="system-media"><img alt="Libri, simboli accademici e figure in formazione (illustrazione concettuale)" class="system-image" src="assets/themes/sistemi-2027/10-educazione-formazione-specializzazione.webp" loading="lazy" decoding="async" width="836" height="470"/></div>
+ <div class="system-body">
+ <h4 class="system-title" id="tema-title-10"><span class="system-number">10.</span> Educazione, Formazione e Specializzazione</h4>
+ <p class="system-description">Capitale umano, istruzione, ricerca, formazione professionale ed executive, sviluppo delle competenze, cultura della complessità e apprendimento permanente.</p>
+ <div class="system-resilience"><h5>Dimensioni di resilienza</h5><ul><li>Educazione, formazione e cultura della complessità</li><li>Sviluppo, mantenimento e adattamento delle competenze</li></ul></div>
+ </div>
+</article>
+ </div></section>
+<details class="method-note">
+<summary>Fondamento della resilienza e riferimenti</summary>
+<div class="method-note-body">
+<p><strong>C. S. Holling · <cite>Resilience and Stability of Ecological Systems</cite> (1973), p. 17</strong> — <q lang="en">Resilience determines the persistence of relationships within a system…</q> <a href="https://www.annualreviews.org/content/journals/10.1146/annurev.es.04.110173.000245" rel="noopener noreferrer" target="_blank">Riferimento</a>.</p>
+<p>DYNAMES integra le dimensioni della resilienza militare, civile e sociale nel proprio modello a dieci sistemi. L’articolazione è uno strumento analitico ed editoriale DYNAMES e non una classificazione ufficiale NATO.</p>
 </div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Difesa e Sicurezza</h3>
-<p class="theme-description">Analisi delle politiche e capacità di difesa, sicurezza nazionale e resilienza, con focus su minacce ibride, deterrenza e protezione degli interessi strategici.</p>
-</div>
-</a>
-<a aria-label="Diritto e Legittimità" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Diritto e Legittimità" class="topic-image" src="assets/themes/diritto-legittimita.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Diritto e Legittimità</h3>
-<p class="theme-description">Studio dei quadri normativi nazionali e internazionali che regolano sicurezza e difesa, garantendo legittimità, trasparenza e rispetto dello stato di diritto.</p>
-</div>
-</a>
-<a aria-label="Governance Pubblica" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Governance Pubblica" class="topic-image" src="assets/themes/governance-pubblica.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Governance Pubblica</h3>
-<p class="theme-description">Esame dei processi decisionali pubblici e del coordinamento istituzionale per la gestione delle crisi e delle politiche strategiche a livello nazionale e internazionale.</p>
-</div>
-</a>
-<a aria-label="Economia e Industria" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Economia e Industria" class="topic-image" src="assets/themes/economia-industria.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Economia e Industria</h3>
-<p class="theme-description">Analisi delle dinamiche economiche e industriali legate alla sicurezza, con attenzione alle filiere strategiche, innovazione e competitività del sistema Paese.</p>
-</div>
-</a>
-<a aria-label="Risorse ed Energie" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Risorse ed Energie" class="topic-image" src="assets/themes/risorse-energie.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Risorse ed Energie</h3>
-<p class="theme-description">Studio delle risorse critiche ed energetiche come fattori geopolitici, con focus su sicurezza degli approvvigionamenti e sostenibilità nel lungo periodo.</p>
-</div>
-</a>
-<a aria-label="Tecnologia e Sistemi Complessi" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Tecnologia e Sistemi Complessi" class="topic-image" src="assets/themes/tecnologia-sistemi-complessi.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Tecnologia e Sistemi Complessi</h3>
-<p class="theme-description">Approfondimento delle tecnologie emergenti e dei sistemi complessi, valutando impatti su sicurezza, interoperabilità e capacità di adattamento dei sistemi.</p>
-</div>
-</a>
-<a aria-label="Informazione e Dominio Cognitivo" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Informazione e Dominio Cognitivo" class="topic-image" src="assets/themes/informazione-dominio-cognitivo.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Informazione e Dominio Cognitivo</h3>
-<p class="theme-description">Analisi dell’informazione come strumento di influenza, delle operazioni cognitive e della competizione narrativa nello spazio informativo contemporaneo.</p>
-</div>
-</a>
-<a aria-label="Società ed Educazione" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Società ed Educazione" class="topic-image" src="assets/themes/societa-educazione.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Società ed Educazione</h3>
-<p class="theme-description">Studio del ruolo della formazione e della cultura nella costruzione della consapevolezza civica e della resilienza sociale rispetto alle sfide globali.</p>
-</div>
-</a>
-<a aria-label="Infrastrutture Strategiche" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Infrastrutture Strategiche" class="topic-image" src="assets/themes/infrastrutture-strategiche.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Infrastrutture Strategiche</h3>
-<p class="theme-description">Valutazione delle infrastrutture critiche e della loro protezione, resilienza e sviluppo, essenziali per la continuità operativa del sistema nazionale.</p>
-</div>
-</a>
-<a aria-label="Salute e Welfare" class="topic-card" href="#">
-<div class="topic-media">
-<img alt="Illustrazione del tema Salute e Welfare" class="topic-image" src="assets/themes/salute-welfare.png"/>
-</div>
-<div class="topic-body">
-<span class="eyebrow">Tema</span>
-<h3 class="theme-title">Salute e Welfare</h3>
-<p class="theme-description">Analisi dei sistemi sanitari e di welfare come elementi di sicurezza nazionale, con focus su resilienza, gestione delle crisi e coesione sociale.</p>
-</div>
-</a>
-</div>
+</details>
 </section>
-<!-- TEST DYNAMES: Layered Resilience Editorial Framework -->
-<section aria-labelledby="resilience-framework-title" class="content-section container resilience-preview">
-<svg aria-hidden="true" class="resilience-symbols" focusable="false">
-<defs>
-<symbol id="ri-command" viewbox="0 0 24 24"><circle cx="12" cy="5" r="2.5"></circle><path d="M12 7.5v4M5 19v-4h14v4M5 15v-3h14v3M5 12h14M5 19h4M15 19h4"></path></symbol>
-<symbol id="ri-intel" viewbox="0 0 24 24"><circle cx="10" cy="10" r="6"></circle><path d="m14.5 14.5 5 5M7 10h6M10 7v6"></path></symbol>
-<symbol id="ri-readiness" viewbox="0 0 24 24"><path d="M5 11a7 7 0 0 1 14 0M4 11h16M7 11v3a5 5 0 0 0 10 0v-3M9 19h6"></path></symbol>
-<symbol id="ri-power" viewbox="0 0 24 24"><path d="M4 18 10 12M9 7l8-3-3 8-2-2-4 4M14 14l6 6M16 18l2-2"></path></symbol>
-<symbol id="ri-cyber" viewbox="0 0 24 24"><rect height="12" rx="2" width="12" x="6" y="6"></rect><path d="M9 9h6v6H9zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path></symbol>
-<symbol id="ri-sustain" viewbox="0 0 24 24"><circle cx="9" cy="12" r="4"></circle><circle cx="17" cy="8" r="3"></circle><path d="M9 6v2M9 16v2M3 12h2M13 12h2M15 4l1 1M19 10l1 1"></path></symbol>
-<symbol id="ri-shield" viewbox="0 0 24 24"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"></path><path d="m9 12 2 2 4-5"></path></symbol>
-<symbol id="ri-government" viewbox="0 0 24 24"><path d="M3 9h18L12 3 3 9zM5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"></path></symbol>
-<symbol id="ri-energy" viewbox="0 0 24 24"><path d="m13 2-7 12h6l-1 8 7-12h-6l1-8z"></path></symbol>
-<symbol id="ri-people" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3 20v-3a6 6 0 0 1 12 0v3M15 20v-2.5a5 5 0 0 1 6-4.8"></path></symbol>
-<symbol id="ri-waterfood" viewbox="0 0 24 24"><path d="M7 20V7M4 10c3 0 5-2 5-5-3 0-5 2-5 5zM10 13c3 0 5-2 5-5-3 0-5 2-5 5z"></path><path d="M18 5c2 3 3 5 3 7a3 3 0 0 1-6 0c0-2 1-4 3-7z"></path></symbol>
-<symbol id="ri-medical" viewbox="0 0 24 24"><rect height="14" rx="2" width="16" x="4" y="5"></rect><path d="M9 5V3h6v2M12 9v6M9 12h6"></path></symbol>
-<symbol id="ri-comms" viewbox="0 0 24 24"><path d="M12 20V10M8 20h8M5 8a10 10 0 0 1 14 0M8 11a6 6 0 0 1 8 0M10.5 14a2.5 2.5 0 0 1 3 0"></path></symbol>
-<symbol id="ri-transport" viewbox="0 0 24 24"><rect height="15" rx="3" width="14" x="5" y="3"></rect><path d="M8 18l-2 3M16 18l2 3M8 7h8M8 13h.01M16 13h.01"></path></symbol>
-<symbol id="ri-participation" viewbox="0 0 24 24"><circle cx="12" cy="6" r="2"></circle><path d="M12 8v6M7 20v-5l5-3 5 3v5M4 10l3 2M20 10l-3 2"></path></symbol>
-<symbol id="ri-education" viewbox="0 0 24 24"><path d="M3 5c4-1 7 0 9 2v13c-2-2-5-3-9-2V5zM21 5c-4-1-7 0-9 2v13c2-2 5-3 9-2V5z"></path></symbol>
-<symbol id="ri-cohesion" viewbox="0 0 24 24"><path d="M7 12 4 9l3-3 5 5M17 12l3-3-3-3-5 5M8 13l4 4 4-4M10 15l-2 2 3 3 2-2M14 15l2 2-3 3-2-2"></path></symbol>
-<symbol id="ri-media" viewbox="0 0 24 24"><path d="M4 5h12v10H9l-4 4v-4H4V5zM19 7l2-1v8l-2-1"></path><path d="M7 9h6M7 12h4"></path></symbol>
-<symbol id="ri-volunteer" viewbox="0 0 24 24"><path d="M12 21s-7-4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 6-7 10-7 10z"></path><path d="M9 12h6"></path></symbol>
-<symbol id="ri-trust" viewbox="0 0 24 24"><path d="M12 3v17M5 6h14M7 6 4 13h6L7 6zM17 6l-3 7h6l-3-7zM8 20h8"></path></symbol>
-<symbol id="ri-belonging" viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></symbol>
-</defs>
-</svg>
-<div class="resilience-lead">
-<div class="resilience-kicker">3 · La Resilienza dei Sistemi</div>
-<h2 class="section-title" id="resilience-framework-title">Come i sistemi resistono, si adattano e recuperano</h2>
-<p>La resilienza è letta attraverso tre layer interdipendenti — militare, civile e sociale — e una comune lente di rischio. I 21 elementi aiutano a osservare continuità, capacità di assorbimento, adattamento e recupero, senza trasformarsi in nuove categorie editoriali.</p>
-<p class="theory-reference"><strong>C. S. Holling · <cite>Resilience and Stability of Ecological Systems</cite> (1973), p. 17</strong><br/><q lang="en">Resilience determines the persistence of relationships within a system…</q> <a href="https://www.annualreviews.org/content/journals/10.1146/annurev.es.04.110173.000245" rel="noopener noreferrer" target="_blank">Riferimento</a></p>
-</div>
-<div class="resilience-layers">
-<article class="resilience-layer military">
-<h3 class="resilience-layer-title">LAYER MILITARE</h3>
-<ol class="resilience-list">
-<li><span class="resilience-num">1</span><img alt="Icona - Comando e controllo" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/01%20-%20Comando%20e%20controllo.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Comando e controllo</strong><small>Continuità della decisione e della direzione politico-militare anche in condizioni degradate.</small></span></li>
-<li><span class="resilience-num">2</span><img alt="Icona - Intelligence e comprensione strategica" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/02%20-%20Intelligence%20e%20comprensione%20strategica.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Intelligence e comprensione strategica</strong><small>Allerta, comprensione della minaccia e riduzione dell’incertezza strategica.</small></span></li>
-<li><span class="resilience-num">3</span><img alt="Icona - Prontezza, generazione e rigenerazione delle forze" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/03%20-%20Prontezza%2C%20generazione%20e%20rigenerazione%20delle%20forze.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Prontezza, generazione e rigenerazione delle forze</strong><small>Disponibilità, mobilitazione, preparazione e ricostituzione delle forze.</small></span></li>
-<li><span class="resilience-num">4</span><img alt="Icona - Impiego della potenza militare ed effetti strategici" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/04%20-%20Impiego%20della%20potenza%20militare%20ed%20effetti%20strategici.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Impiego della potenza militare ed effetti strategici</strong><small>Impiego della forza valutato per gli effetti sugli obiettivi politico-strategici.</small></span></li>
-<li><span class="resilience-num">5</span><img alt="Icona - Continuità informativa, cyber, elettromagnetica e spaziale" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/05%20-%20Continuita%20informativa%2C%20cyber%2C%20elettromagnetica%20e%20spaziale.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Continuità informativa, cyber, elettromagnetica e spaziale</strong><small>Continuità di dati, reti, spettro e servizi spaziali essenziali all’azione militare.</small></span></li>
-<li><span class="resilience-num">6</span><img alt="Icona - Sostenimento strategico e capacità di durata" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/06%20-%20Sostenimento%20strategico%20e%20capacita%20di%20durata.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Sostenimento strategico e capacità di durata</strong><small>Capacità di sostenere nel tempo ritmo, scala e intensità dell’impegno.</small></span></li>
-<li><span class="resilience-num">7</span><img alt="Icona - Protezione, sopravvivenza e recupero" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20militare/07%20-%20Protezione%2C%20sopravvivenza%20e%20recupero.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Protezione, sopravvivenza e recupero</strong><small>Limitare il danno, preservare funzioni critiche e recuperare dopo lo shock.</small></span></li>
-</ol>
-</article>
-<article class="resilience-layer civil">
-<h3 class="resilience-layer-title">LAYER CIVILE</h3>
-<ol class="resilience-list">
-<li><span class="resilience-num">1</span><img alt="Icona - Continuità del governo e dei servizi governativi essenziali" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/01%20-%20Continuita%20del%20governo%20e%20dei%20servizi%20governativi%20essenziali.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Continuità del governo e dei servizi governativi essenziali</strong><small>Continuità della leadership, dell’amministrazione e dei servizi pubblici essenziali.</small></span></li>
-<li><span class="resilience-num">2</span><img alt="Icona - Resilienza dell’approvvigionamento energetico" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/02%20-%20Resilienza%20del%27approvvigionamento%20energetico.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Resilienza dell’approvvigionamento energetico</strong><small>Continuità e ripristino di energia e combustibili per società, economia e difesa.</small></span></li>
-<li><span class="resilience-num">3</span><img alt="Icona - Gestione dei movimenti incontrollati di popolazione" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/03%20-%20Gestione%20dei%20movimenti%20incontrollati%20di%20popolazione.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Gestione dei movimenti incontrollati di popolazione</strong><small>Gestire evacuazioni e flussi senza compromettere servizi essenziali e mobilità.</small></span></li>
-<li><span class="resilience-num">4</span><img alt="Icona - Resilienza delle risorse alimentari e idriche" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/04%20-%20Resilienza%20delle%20risorse%20alimentari%20e%20idriche.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Resilienza delle risorse alimentari e idriche</strong><small>Disponibilità di acqua, alimenti e continuità delle relative catene logistiche.</small></span></li>
-<li><span class="resilience-num">5</span><img alt="Icona - Capacità di gestione delle vittime di massa" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/05%20-%20Capacita%20di%20gestione%20delle%20vittime%20di%20massa.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Capacità di gestione delle vittime di massa</strong><small>Assorbire picchi di vittime preservando al contempo le cure essenziali.</small></span></li>
-<li><span class="resilience-num">6</span><img alt="Icona - Resilienza dei sistemi di comunicazione civili" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/06%20-%20Resilienza%20dei%20sistemi%20di%20comunicazione%20civili.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Resilienza dei sistemi di comunicazione civili</strong><small>Continuità e recuperabilità di telecomunicazioni e servizi digitali.</small></span></li>
-<li><span class="resilience-num">7</span><img alt="Icona - Resilienza dei sistemi di trasporto civili" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20civile/07%20-%20Resilienza%20dei%20sistemi%20di%20trasporto%20civili.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Resilienza dei sistemi di trasporto civili</strong><small>Mobilità di persone, merci, soccorsi e forze su reti civili resilienti.</small></span></li>
-</ol>
-</article>
-<article class="resilience-layer social">
-<h3 class="resilience-layer-title">LAYER SOCIALE <span class="resilience-societal-label">(Societal Resilience)</span></h3>
-<ol class="resilience-list">
-<li><span class="resilience-num">1</span><img alt="Icona - Consapevolezza, responsabilità e partecipazione civica" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/01%20-%20Consapevolezza%2C%20responsabilita%20e%20partecipazione%20civica.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Consapevolezza, responsabilità e partecipazione civica</strong><small>Cittadini consapevoli, preparati e capaci di contribuire alla risposta collettiva.</small></span></li>
-<li><span class="resilience-num">2</span><img alt="Icona - Educazione, formazione e cultura della complessità" class="resilience-icon" decoding="async" loading="lazy" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/DynamesIT/dynames/main/assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/02%20-%20Educazione%2C%20formazione%20e%20cultura%20della%20complessita.png';" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/02%20-%20Educazione%2C%20formazione%20e%20cultura%20della%20complessita.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Educazione, formazione e cultura della complessità</strong><small>Conoscenze, pensiero critico e competenze per comprendere crisi complesse.</small></span></li>
-<li><span class="resilience-num">3</span><img alt="Icona - Stabilità, coesione e inclusione sociale" class="resilience-icon" decoding="async" loading="lazy" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/DynamesIT/dynames/main/assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/03%20-%20Stabilita%2C%20coesione%20e%20inclusione%20sociale.png';" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/03%20-%20Stabilita%2C%20coesione%20e%20inclusione%20sociale.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Stabilità, coesione e inclusione sociale</strong><small>Solidarietà, inclusione e capitale sociale capaci di resistere agli shock.</small></span></li>
-<li><span class="resilience-num">4</span><img alt="Icona - Alfabetizzazione mediatica e resilienza dell’ambiente informativo" class="resilience-icon" decoding="async" loading="lazy" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/DynamesIT/dynames/main/assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/04%20-%20Alfabetizzazione%20mediatica%20e%20resilienza%20dell%27ambiente%20informativo.png';" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/04%20-%20Alfabetizzazione%20mediatica%20e%20resilienza%20dell%27ambiente%20informativo.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Alfabetizzazione mediatica e resilienza dell’ambiente informativo</strong><small>Orientarsi in un ambiente informativo pluralista, contestato e manipolabile.</small></span></li>
-<li><span class="resilience-num">5</span><img alt="Icona - Volontariato, associazionismo e corpi intermedi" class="resilience-icon" decoding="async" loading="lazy" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/DynamesIT/dynames/main/assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/05%20-%20Volontariato%2C%20associazionismo%20e%20corpi%20intermedi.png';" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/05%20-%20Volontariato%2C%20associazionismo%20e%20corpi%20intermedi.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Volontariato, associazionismo e corpi intermedi</strong><small>Reti associative e comunitarie capaci di mobilitare competenze e fiducia.</small></span></li>
-<li><span class="resilience-num">6</span><img alt="Icona - Fiducia, legittimità e rapporto cittadino–Stato" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/06%20-%20Fiducia%2C%20legittimita%20e%20rapporto%20cittadino%20Stato.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Fiducia, legittimità e rapporto cittadino–Stato</strong><small>Credibilità, equità, ascolto e responsabilità nella relazione con le istituzioni.</small></span></li>
-<li><span class="resilience-num">7</span><img alt="Icona - Appartenenza multilivello e rapporto tra nazione, organizzazioni e alleanze" class="resilience-icon" decoding="async" loading="lazy" src="assets/themes/Pacchetto_icone_DYNAMES_resilienza/Layer%20sociale/07%20-%20Appartenenza%20multilivello%20e%20rapporto%20tra%20nazione%2C%20organizzazioni%20e%20alleanze.png?v=20260822-2"/><span class="resilience-item-copy"><strong>Appartenenza multilivello e rapporto tra nazione, organizzazioni e alleanze</strong><small>Conciliare identità nazionale, europea e alleata con solidarietà e responsabilità condivise.</small></span></li>
-</ol>
-</article>
-</div>
-<div class="risk-lens-title">4 · Lente comune di rischio</div>
-<p class="risk-lens-copy">Ogni elemento del framework viene osservato considerando ciò che può comprometterlo, le dipendenze e le vulnerabilità che possono amplificarne gli effetti e le conseguenze che ne derivano. L’analisi considera inoltre come tali conseguenze possano propagarsi dal layer militare, civile o sociale agli altri, generando effetti a cascata sull’intero sistema.</p>
+<section class="content-section container integrated-risk" aria-labelledby="risk-lens-title">
+<div class="section-heading"><div class="systems-kicker">3 · La lente comune di rischio</div><h2 class="section-title" id="risk-lens-title">Minacce, vulnerabilità ed effetti</h2></div>
+<p class="risk-lens-copy">Ogni sistema e ogni sua dimensione di resilienza vengono osservati considerando ciò che può comprometterlo, le dipendenze e le vulnerabilità che possono amplificarne gli effetti e le conseguenze che ne derivano. L’analisi considera inoltre come tali conseguenze possano propagarsi dal layer militare, civile o sociale agli altri, generando effetti a cascata sull’intero sistema.</p>
 <div aria-label="Lente comune di rischio" class="risk-lens">
 <div class="risk-step">Minaccia / shock</div>
 <div class="risk-step">Esposizione e dipendenze</div>
@@ -1560,7 +1555,8 @@
                 <a href="https://www.nato.int/content/dam/nato/webready/documents/deep/DEEP-resilience-reference-curriculum-en.pdf" rel="noopener noreferrer" target="_blank">NATO Resilience Reference Curriculum</a> ·
                 <a href="https://www.act.nato.int/article/what-resilience-means-for-nato/" rel="noopener noreferrer" target="_blank">ACT – Military and Societal Resilience</a>.
             </div>
-</section><section class="content-section container editorial-guidelines" aria-labelledby="editorial-guidelines-title">
+</section>
+<section class="content-section container editorial-guidelines" aria-labelledby="editorial-guidelines-title">
   <div class="editorial-heading">
     <div class="systems-kicker">Per gli autori</div>
     <h2 class="section-title" id="editorial-guidelines-title">Linee guida redazionali</h2>
@@ -1661,5 +1657,17 @@
 <p class="footer-copy">Iscrizione Registro degli Operatori di Comunicazione e Postali n° 44335 a favore di FONDAZIONE BOSCACCI ETS</p>
 <p class="footer-copy footer-meta">© 2026 DYNAMES. Tutti i diritti riservati.</p>
 </div>
-</footer></body>
+</footer><script>
+/* In a local draft, preserve the ability to visit the existing website pages and existing program PDF. */
+if (window.location.protocol === 'file:') {
+  document.querySelectorAll('a[href]').forEach(function(link) {
+    var href = link.getAttribute('href');
+    if (/^(index|hub|pubblicazioni|eventi|chi-siamo)\.html$/.test(href) || href.indexOf('temi-e-collaborazioni/') === 0 || href.charAt(0) === '/') {
+      link.href = new URL(href, 'https://www.dynames.it/').href;
+    }
+  });
+}
+</script>
+</body>
 </html>
+
