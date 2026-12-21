@@ -850,14 +850,14 @@
 
 
         
-        /* Locandina dell'evento 2 dicembre: ratio verticale e nessun taglio dell'immagine. */
-        .roadmap-image-panel.roadmap-image-panel--december { aspect-ratio: 3 / 4; align-items: start; }
-        .roadmap-image-panel--december .roadmap-image-frame { height: auto; }
-        .roadmap-image-panel--december .roadmap-poster-trigger { height: auto; background: #fff; }
-        .roadmap-image-panel--december .roadmap-poster { height: auto; max-height: 760px; object-fit: contain; }
+        /* Locandina verticale Torino Dialogues: formato 3:4, senza ritagli. */
+        .roadmap-image-panel.roadmap-image-panel--torino { aspect-ratio: 3 / 4; min-height: 0; align-items: start; }
+        .roadmap-image-panel--torino .roadmap-image-frame { height: auto; }
+        .roadmap-image-panel--torino .roadmap-poster-trigger { height: auto; background: #fff; }
+        .roadmap-image-panel--torino .roadmap-poster { height: auto; object-fit: contain; }
         @media (max-width:900px) {
-          .roadmap-image-panel.roadmap-image-panel--december { aspect-ratio: auto; min-height: 0; }
-          .roadmap-image-panel--december .roadmap-image-frame { max-width: 340px; width: 100%; }
+          .roadmap-image-panel.roadmap-image-panel--torino { aspect-ratio: auto; min-height: 0; }
+          .roadmap-image-panel--torino .roadmap-image-frame { max-width: 340px; width: 100%; }
         }
         /* Video Brussels Dialogues: conserva le dimensioni originali
            del riquadro della roadmap (1:1 desktop, 4:5 mobile). */
@@ -1318,7 +1318,6 @@
       "logo": "https://dynames.it/assets/logo%20DYNAMES%20positivo%20-%20quadrato.png"
     }
     </script>
-<style>.dynames-card-label{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;line-height:1.35}</style>
 </head>
 <body>
 <header>
@@ -1927,17 +1926,17 @@
 <div class="dynames-grid" id="homeLatestGrid">
 <a class="dynames-card dynames-card--lead" href="articles/2026.12.19-architettura-resilienza.html">
 <img alt="Militari svedesi e rappresentanti della società civile coordinano le attività di preparazione attorno a un tavolo di lavoro." fetchpriority="high" loading="eager" src="articles/Immagini/2026.12.19-architettura-resilienza-hero-light.webp"/>
-<span class="dynames-card-label">IN EVIDENZA · Articolo · Informazione, Media e Dominio Cognitivo · Governance e Policy</span>
+<span class="dynames-card-label">IN EVIDENZA · Articolo · Governance Pubblica</span>
 <div class="dynames-card-content"><span class="dynames-card-date">19 dicembre 2026</span><h3>L’architettura della resilienza: la difesa psicologica svedese tra dottrina e attuazione</h3><span class="dynames-card-author">di Chiara Caterina Gatti</span></div>
 </a>
 <a class="dynames-card dynames-card--publication" href="pubblicazioni/2026.12.17-Il-sistema-produttivo-italiano-sotto-pressione.html">
 <!-- Copertina standard delle pubblicazioni: pubblicazioni/copertina-paper.webp (fallback CSS incorporato) -->
-<span class="dynames-card-label">White Paper · Finanza ed Economia · Diritto e Legittimità</span>
+<span class="dynames-card-label">White Paper · Economia e Industria · Diritto e Legittimità</span>
 <div class="dynames-card-content"><span class="dynames-card-date">17 dicembre 2026</span><h3>Il sistema produttivo italiano sotto pressione</h3><span class="dynames-card-author">di Domenico Soranno</span></div>
 </a>
 <a class="dynames-card" href="articles/2026.12.19-la-vita-che-rimandiamo.html">
 <img alt="Un giovane contemporaneo conversa idealmente con Seneca in una stazione ferroviaria luminosa. Il filosofo tiene tra le mani il De brevitate vitae; sul tavolo una clessidra e un album di famiglia evocano il tempo e gli affetti." decoding="async" loading="lazy" src="articles/Immagini/2026.12.19-la-vita-che-rimandiamo-hero-light.webp"/>
-<span class="dynames-card-label">Articolo · Politica e Società</span>
+<span class="dynames-card-label">Articolo</span>
 <div class="dynames-card-content"><span class="dynames-card-date">19 dicembre 2026</span><h3>«I’m Afraid». La vita che rimandiamo</h3><span class="dynames-card-author">di Michele Punzi</span></div>
 </a>
 <a class="dynames-card" href="articles/2026.12.17-crosetto-dpp-2026-2028.html">
@@ -1947,17 +1946,17 @@
 </a>
 <a class="dynames-card" href="articles/2026.12.10-intelligence-comunicazione-rapporto-con-societa.html">
 <img alt="Composizione editoriale con il Prof. Adriano Soi, documenti declassificati, analisi OSINT e comunicazione digitale" decoding="async" loading="lazy" src="articles/Immagini/2026.12.10-intelligence-comunicazione-rapporto-con-societa-hero.webp"/>
-<span class="dynames-card-label">Articolo · Informazione, Media e Dominio Cognitivo</span>
+<span class="dynames-card-label">Articolo · Informazione e Dominio Cognitivo</span>
 <div class="dynames-card-content"><span class="dynames-card-date">10 dicembre 2026</span><h3>Intelligence, comunicazione e rapporto con la società – Intervista al Prof. Adriano Soi</h3><span class="dynames-card-author">di Francesco Mitrangolo</span></div>
 </a>
 <a class="dynames-card" href="articles/2026.12.18-capitale-paziente-sovranita-industriale.html">
 <img alt="Composizione editoriale con Domenico Lombardi e la platea del Defence &amp; Security Summit 2026." decoding="async" loading="lazy" src="articles/Immagini/2026.12.18-capitale-paziente-sovranita-industriale-hero-light.webp"/>
-<span class="dynames-card-label">Articolo · Finanza ed Economia · Difesa e Sicurezza</span>
+<span class="dynames-card-label">Articolo · Governance Pubblica</span>
 <div class="dynames-card-content"><span class="dynames-card-date">18 dicembre 2026</span><h3>Capitale paziente e sovranità industriale: il concetto di “private equity” nella nuova architettura della Difesa</h3><span class="dynames-card-author">di Alessandro Averna Chinnici</span></div>
 </a>
 <a class="dynames-card dynames-card--publication" href="pubblicazioni/2026.12.08-Minaccia-cognitiva-e-comunita-locali.html">
 <!-- Copertina standard delle pubblicazioni: pubblicazioni/copertina-paper.webp (fallback CSS incorporato) -->
-<span class="dynames-card-label">White Paper · Informazione, Media e Dominio Cognitivo · Politica e Società</span>
+<span class="dynames-card-label">White Paper · Informazione e Dominio Cognitivo</span>
 <div class="dynames-card-content"><span class="dynames-card-date">8 dicembre 2026</span><h3>Minaccia cognitiva e comunità locali</h3><span class="dynames-card-author">di Guglielmo Pulcini</span></div>
 </a>
 
@@ -1990,18 +1989,20 @@
 <div class="timeline-item"><div class="timeline-date">14 Ottobre 2026 · dalle 16:30 presso Parlamento Europeo, Bruxelles</div><h3 class="next-event-title">BRUXELLES DIALOGUES - IL NUOVO PARADIGMA DELLA SICUREZZA E DIFESA</h3><p class="next-event-summary">Strategic Roundtable su capacità industriale, capitale umano e fiducia per la resilienza europea. Sala Spinelli ASP 1H1 · lavori 17:00–19:00.</p></div>
 </a>
 <a aria-label="Vai ai dettagli dell’evento Il commercio illecito di tabacco del 2 dicembre 2026" class="timeline-item-link" href="events/2026.12.02-illicit-tabacco-trade.html">
-<div class="timeline-item timeline-item--next">
-<span class="next-event-label">Prossimo appuntamento</span>
+<div class="timeline-item">
 <div class="timeline-date">2 Dicembre 2026 · ore 13:00–15:00 (CET)</div>
 <h3 class="next-event-title">IL COMMERCIO ILLECITO DI TABACCO</h3>
 <p class="next-event-summary">Fattori economici, criminalità organizzata e sicurezza europea. Parlamento europeo, Bruxelles · Sala A3F383. Iniziativa dell’eurodeputato Flavio Tosi, organizzata da DYNAMES – Fondazione Boscacci ETS.</p>
 </div>
-</a><div class="timeline-item">
-<div class="timeline-date">18 Gennaio 2027 (TBC) · dalle 14:30 alle 18:00</div>
-<h3 style="margin: 0.5rem 0; color: var(--night-blue);">TORINO DIALOGUES – COMPETENZE PER LA SICUREZZA, LA STABILITÀ E LA RESILIENZA</h3>
-<p style="margin:0.4rem 0 0.65rem;"><strong>Il ruolo della formazione e specializzazione del capitale umano nelle sfide strategiche dell’Europa</strong></p>
-<p style="margin:0;"><strong>Sala Trasparenza</strong><br/>Grattacielo della Regione Piemonte<br/>Piazza Piemonte, 1, Torino</p>
-</div><div class="timeline-item"><div class="timeline-date">Data TBD</div><h3 style="margin: 0.5rem 0; color: var(--night-blue);">MILANO</h3></div><div class="timeline-item"><div class="timeline-date">Data TBD</div><h3 style="margin: 0.5rem 0; color: var(--night-blue);">NAPOLI</h3></div>
+</a><a aria-label="Vai al programma dei Torino Dialogues del 18 gennaio 2027" class="timeline-item-link" href="events/2027.01.18-competenze-strategiche-torino.html">
+<div class="timeline-item timeline-item--next">
+<span class="next-event-label">Prossimo appuntamento</span>
+<div class="timeline-date">18 Gennaio 2027 · ore 14:00–18:00 (CET)</div>
+<h3 class="next-event-title">TORINO DIALOGUES – COMPETENZE PER LA SICUREZZA, LA STABILITÀ E LA RESILIENZA</h3>
+<p class="next-event-summary">La formazione e il capitale umano nelle sfide strategiche e sociali. Due tavole rotonde sulle competenze strategiche e sulle infrastrutture delle competenze.</p>
+<p style="margin:0;"><strong>Sala Trasparenza</strong><br/>Grattacielo della Regione Piemonte<br/>Piazza Piemonte, 1, Torino · inizio lavori ore 14:30</p>
+</div>
+</a><div class="timeline-item"><div class="timeline-date">Data TBD</div><h3 style="margin: 0.5rem 0; color: var(--night-blue);">MILANO</h3></div><div class="timeline-item"><div class="timeline-date">Data TBD</div><h3 style="margin: 0.5rem 0; color: var(--night-blue);">NAPOLI</h3></div>
 <div class="timeline-item">
 <div class="timeline-date">17 Marzo 2027 · dalle 15:00 alle 18:00</div>
 <h3 style="margin: 0.5rem 0; color: var(--night-blue);">CERIMONIA DI CONFERIMENTO DEI PREMI “CULTURA DELLA DIFESA E SICUREZZA”</h3>
@@ -2009,16 +2010,13 @@
 </div>
 </div>
 </div>
-<div class="roadmap-image-panel roadmap-image-panel--december">
+<div class="roadmap-image-panel roadmap-image-panel--torino">
 <div class="roadmap-image-frame">
 <div style="width:100%;">
-<button aria-label="Ingrandisci la locandina dell’evento Il commercio illecito di tabacco del 2 dicembre 2026" class="roadmap-poster-trigger open-lightbox" data-alt="Save the Date DYNAMES – Illicit Tobacco Trade, Parlamento europeo, Bruxelles, 2 dicembre 2026, ore 13:00–15:00, Sala A3F383" data-img="events/20261202/2026.12.02-SAVE%20THE%20DATE%20-%20Illicit%20Tobacco%20Trade.png" type="button">
-<picture>
-<source srcset="events/20261202/2026.12.02-illicit-tabacco-trade.webp" type="image/webp"/>
-<img alt="Locandina dell'evento Illicit Tobacco Trade: 2 dicembre 2026, Parlamento europeo a Bruxelles, Sala A3F383" class="roadmap-poster" height="1448" loading="lazy" src="events/20261202/2026.12.02-SAVE%20THE%20DATE%20-%20Illicit%20Tobacco%20Trade.png" width="1086"/>
-</picture>
+<button aria-label="Ingrandisci la locandina Torino Dialogues del 18 gennaio 2027" class="roadmap-poster-trigger open-lightbox" data-alt="Save the Date Torino Dialogues – Competenze per la sicurezza, la stabilità e la resilienza, Sala Trasparenza, Torino, 18 gennaio 2027, ore 14:00–18:00" data-img="events/20270118/2027.01.18-Torino-Dialogues-Save-the-Date-verticale.webp" type="button">
+<img alt="Locandina Torino Dialogues: 18 gennaio 2027, ore 14:00–18:00, Sala Trasparenza, Regione Piemonte" class="roadmap-poster" height="1448" loading="lazy" decoding="async" src="events/20270118/2027.01.18-Torino-Dialogues-Save-the-Date-verticale.webp" width="1086"/>
 </button>
-<a class="roadmap-poster-caption" href="events/2026.12.02-illicit-tabacco-trade.html" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">Scopri l'evento del 2 dicembre</a>
+<a class="roadmap-poster-caption" href="events/2027.01.18-competenze-strategiche-torino.html" style="color:var(--accent);text-decoration:underline;text-underline-offset:3px;">Scopri il programma del 18 gennaio</a>
 </div>
 </div>
 </div>

@@ -834,7 +834,23 @@
                 right: -10px;
             }
         }
-    </style>
+            /* Riquadro del prossimo appuntamento: locandina verticale 3:4 senza ritagli. */
+        .upcoming-event--torino .event-details { min-width: 0; padding: 3rem 2.5rem; }
+        .upcoming-event--torino .event-poster-wrapper { flex: 0 0 260px; min-width: 0; }
+        .upcoming-event--torino .event-poster-wrapper > div { width: 100%; }
+        .upcoming-event--torino .event-poster-thumb { height: auto; aspect-ratio: 1086 / 1448; object-fit: contain; background: #fff; }
+        .upcoming-event--torino h2 { font-size: clamp(1.7rem, 2.6vw, 2.5rem); line-height: 1.2; }
+        .upcoming-event--torino .event-text-content a { overflow-wrap: anywhere; }
+        @media(max-width: 1150px) {
+            .upcoming-event--torino .event-details { flex-direction: column; padding: 2rem; }
+            .upcoming-event--torino .event-poster-wrapper { flex: 0 0 auto; width: 100%; }
+            .upcoming-event--torino .event-poster-trigger { max-width: 340px; margin: 0 auto; }
+        }
+        @media(max-width: 520px) {
+            .upcoming-event--torino .event-details { padding: 1.25rem; }
+            .upcoming-event--torino .btn { padding: .85rem 1rem; text-align: center; }
+        }
+</style>
 </head>
 <body>
 <header>
@@ -868,25 +884,25 @@
 <h3 style="font-size: 1.8rem; color: var(--night-blue); margin-bottom: 3rem; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem;">
             Prossimo appuntamento
         </h3>
-<div class="upcoming-event">
+<div class="upcoming-event upcoming-event--torino">
 <div class="event-date-box">
-<span class="day">2</span>
-<span class="month">DIC</span>
-<span class="year">2026</span>
+<span class="day">18</span>
+<span class="month">GEN</span>
+<span class="year">2027</span>
 </div>
 <div class="event-details">
 <div class="event-text-content">
-<h2 class="serif-heading">Il commercio illecito di tabacco – Fattori economici, criminalità organizzata e sicurezza europea</h2>
-<span class="event-location">2 dicembre 2026 · Parlamento europeo, Bruxelles · Sala A5F385 · ore 13:00–15:00 (CET)</span>
-<p>Su iniziativa dell’<strong>eurodeputato Flavio Tosi</strong>, <strong>DYNAMES – Fondazione Boscacci ETS</strong> organizza un incontro dedicato al commercio illecito di tabacco, ai fattori economici che ne favoriscono l’espansione e all’evoluzione delle filiere criminali, con particolare attenzione alle conseguenze per la sicurezza europea.</p>
-<p>Il confronto prenderà le mosse dallo studio <strong>Oxford Economics, <em>An Economic Assessment of the Drivers of Illicit Trade</em></strong>, per approfondire il ruolo della criminalità organizzata, i nuovi canali di distribuzione e la cooperazione tra autorità.</p>
-<p><strong>Accreditamento obbligatorio</strong> · Segreteria organizzativa: <a href="mailto:events@dynames.it">events@dynames.it</a></p>
-<a class="btn" href="events/2026.12.02-illicit-tabacco-trade.html">Scopri l’evento</a>
+<h2 class="serif-heading">Torino Dialogues – Competenze per la sicurezza, la stabilità e la resilienza</h2>
+<span class="event-location">18 gennaio 2027 · Sala Trasparenza, Grattacielo della Regione Piemonte · Piazza Piemonte, 1, Torino · ore 14:00–18:00 (inizio lavori 14:30)</span>
+<p><strong>La formazione e il capitale umano nelle sfide strategiche e sociali.</strong> La tappa piemontese del percorso “Cultura della Difesa e Sicurezza” mette a confronto istituzioni, industria, università, ricerca, informazione e nuove generazioni.</p>
+<p>Due tavole rotonde dedicate alle <strong>competenze strategiche</strong> e alle <strong>infrastrutture delle competenze</strong> approfondiranno fabbisogni, vulnerabilità, formazione, politiche e investimenti per sostenere sicurezza, stabilità e resilienza.</p>
+<p>Informazioni: <a href="mailto:eventi@culturadifesaesicurezza.it">eventi@culturadifesaesicurezza.it</a></p>
+<a class="btn" href="events/2027.01.18-competenze-strategiche-torino.html">Scopri l’evento e il programma</a>
 </div>
 <div class="event-poster-wrapper">
 <div>
-<button aria-label="Apri locandina Illicit Tobacco Trade, 2 dicembre 2026" class="event-poster-trigger open-lightbox" data-alt="Locandina Illicit Tobacco Trade – Parlamento europeo, Bruxelles, 2 dicembre 2026" data-img="events/20261202/2026.12.02-illicit-tabacco-trade.webp" type="button">
-<img alt="Locandina Illicit Tobacco Trade – Parlamento europeo, Bruxelles, 2 dicembre 2026" class="event-poster-thumb" src="events/20261202/2026.12.02-illicit-tabacco-trade-light.webp" width="260" height="347" fetchpriority="high"/>
+<button aria-label="Apri locandina Torino Dialogues, 18 gennaio 2027" class="event-poster-trigger open-lightbox" data-alt="Save the Date Torino Dialogues – Sala Trasparenza, Regione Piemonte, 18 gennaio 2027" data-img="events/20270118/2027.01.18-Torino-Dialogues-Save-the-Date-verticale.webp" type="button">
+<img alt="Locandina Torino Dialogues – 18 gennaio 2027, Sala Trasparenza, Torino" class="event-poster-thumb" src="events/20270118/2027.01.18-Torino-Dialogues-Save-the-Date-verticale.webp" width="1086" height="1448" fetchpriority="high" decoding="async"/>
 </button>
 <span class="event-poster-caption">Clicca per ingrandire</span>
 </div>
@@ -897,7 +913,25 @@
 <h3 style="font-size: 1.8rem; color: var(--night-blue); margin-bottom: 3rem; margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem;">
             Archivio Iniziative
         </h3>
-<div class="past-events-structured"><div class="past-event-row">
+<div class="past-events-structured">
+<div class="past-event-row">
+<div class="past-event-text">
+<h3 class="serif-heading">Il commercio illecito di tabacco – Fattori economici, criminalità organizzata e sicurezza europea</h3>
+<span class="event-meta">2 dicembre 2026 · Parlamento europeo, Bruxelles · Sala A3F383</span>
+<p>Su iniziativa dell’eurodeputato Flavio Tosi, DYNAMES – Fondazione Boscacci ETS ha organizzato un incontro sul commercio illecito di tabacco, i fattori economici che ne favoriscono l’espansione, l’evoluzione delle filiere criminali e le implicazioni per la sicurezza europea.</p>
+<p>Il confronto ha preso le mosse dallo studio Oxford Economics, <em>An Economic Assessment of the Drivers of Illicit Trade</em>. La pagina dedicata raccoglie il resoconto e la galleria fotografica.</p>
+<a class="btn" href="events/2026.12.02-illicit-tabacco-trade.html">Leggi il resoconto</a>
+</div>
+<div class="past-event-image">
+<div>
+<button aria-label="Apri locandina Illicit Tobacco Trade, 2 dicembre 2026" class="event-poster-trigger open-lightbox" data-alt="Locandina Illicit Tobacco Trade – Parlamento europeo, Bruxelles, 2 dicembre 2026" data-img="events/20261202/2026.12.02-illicit-tabacco-trade.webp" type="button">
+<img alt="Locandina Illicit Tobacco Trade – Parlamento europeo, Bruxelles, 2 dicembre 2026" class="event-poster-thumb" src="events/20261202/2026.12.02-illicit-tabacco-trade-light.webp" width="260" height="347" loading="lazy" decoding="async"/>
+</button>
+<span class="event-poster-caption">Clicca per ingrandire</span>
+</div>
+</div>
+</div>
+<div class="past-event-row">
 <div class="past-event-text">
 <h3 class="serif-heading">Brussels Dialogues – Il nuovo paradigma della Sicurezza e Difesa</h3>
 <span class="event-meta">14 ottobre 2026 · Parlamento europeo, Bruxelles · Sala Spinelli ASP 1H1</span>
@@ -985,7 +1019,7 @@
 <div aria-hidden="true" class="lightbox-modal" id="posterModal">
 <div aria-label="Immagine evento ingrandita" aria-modal="true" class="lightbox-content" role="dialog">
 <button aria-label="Chiudi immagine ingrandita" class="lightbox-close" id="closePosterModal" type="button">×</button>
-<img alt="Locandina Illicit Tobacco Trade – 2 dicembre 2026" class="lightbox-image" id="lightboxImage" src="events/20261202/2026.12.02-illicit-tabacco-trade.webp"/>
+<img alt="Locandina Torino Dialogues – 18 gennaio 2027" class="lightbox-image" id="lightboxImage" src="events/20270118/2027.01.18-Torino-Dialogues-Save-the-Date-verticale.webp"/>
 </div>
 </div>
 <footer>
